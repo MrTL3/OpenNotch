@@ -1,9 +1,5 @@
 # PERFORMANCE REPORT — OPEN NOTCH
 
-> **Última actualización:** 2026-12-06 (Hito 1 — Spikes S1–S5 ejecutados en modo Release x64)  
-> **Entorno de medición:** Windows 11 Build `26300.0` (64-bit), `.NET 10.0.14` (`SDK 10.0.402`), 16 núcleos lógicos, `1920×1080 @ 120 % DPI`.  
-> **Datos crudos reproducibles:** `docs/reports/hito1_spikes_results.json` (generado por `dotnet run --project tests/OpenNotch.Spikes/OpenNotch.Spikes.csproj -c Release`).
-
 ---
 
 ## 1. Resultados Empíricos del Spike S1 — Rendimiento Visual y Memoria
