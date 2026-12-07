@@ -7,11 +7,12 @@
 
 [![Windows 11](https://img.shields.io/badge/Windows%2011-x64-0078D4?style=flat-square&logo=windows11&logoColor=white)](#download--descarga)
 [![.NET 10](https://img.shields.io/badge/.NET%2010-WPF-512BD4?style=flat-square&logo=dotnet&logoColor=white)](#architecture--arquitectura)
+[![RAM: 9–30 MB](https://img.shields.io/badge/RAM-9--30%20MB-10B981?style=flat-square)](#-ultra-low-resource-footprint--consumo-ultrabajo-de-recursos)
 [![License: MPL-2.0](https://img.shields.io/badge/Core-MPL--2.0-orange?style=flat-square)](LICENSE)
 [![SDK: Apache-2.0](https://img.shields.io/badge/Plugin%20SDK-Apache--2.0-blue?style=flat-square)](LICENSE-SDK)
 [![Privacy](https://img.shields.io/badge/Telemetry-0%20Outbound%20Calls-2EA043?style=flat-square)](PRIVACY.md)
 
-[🇬🇧 English](#-english) • [🇪🇸 Español](#-español) • [⬇ Easy `.exe` Download](#-download--descarga) • [🧩 Plugins](#-plugin-ecosystem--ecosistema-de-plugins) • [⚖️ Attribution Policy](#-mandatory-attribution--política-obligatoria-de-atribución)
+[🇬🇧 English](#-english) • [🇪🇸 Español](#-español) • [⚡ 9–30 MB RAM](#-ultra-low-resource-footprint--consumo-ultrabajo-de-recursos) • [⬇ Easy `.exe` Download](#-download--descarga) • [🧩 Plugins](#-plugin-ecosystem--ecosistema-de-plugins) • [⚖️ Attribution Policy](#-mandatory-attribution--política-obligatoria-de-atribución)
 
 <br />
 
@@ -22,6 +23,18 @@
 <img src="assets/mockups/open-notch-showcase.png" alt="Open Notch — Pomodoro, System Monitor, Today & Calendar, and Standalone Plugin Windows" width="880" />
 
 </div>
+
+---
+
+<a id="-ultra-low-resource-footprint--consumo-ultrabajo-de-recursos"></a>
+## ⚡ Ultra-Low Resource Footprint / Consumo Ultrabajo de Recursos
+
+Built natively in **C# / WPF (.NET 10)** — **no Electron, no Chromium, no WebView2**. Animations run purely on demand (`0 FPS` when idle) and working-set memory automatically trims in standby:
+
+| Mode / Modo | Active (In Use) / En uso | Standby (Idle) / En reposo | Idle CPU & FPS |
+| :--- | :---: | :---: | :---: |
+| **Normal Mode / Modo Normal** | **~30 MB RAM** | **15–20 MB RAM** | `~0% CPU` · `0 FPS` |
+| **Low-Resource Mode / Modo Bajos Recursos** | **~15 MB RAM** | **~9 MB RAM** | `~0% CPU` · `0 FPS` |
 
 ---
 
@@ -50,7 +63,7 @@ Get the latest release from **[GitHub Releases](https://github.com/MrTL3/OpenNot
 ### Why Open Notch?
 - **100% Free & Open Source:** Every feature—Floating Pill, Minimal Top Bar, Frosted Glass, Multi-Monitor, Monthly Calendar + `.ics` import, Sky-Adaptive Weather, AI Assistant (Ollama + OpenAI + Gemini BYOK), Live Translator, and Standalone Plugins—is completely free forever.
 - **Offline by Default (`StrictOfflineMode = true`):** Clean start performs **`0` outbound network requests**. Every online feature is opt-in through a single `INetworkPolicyGateway` with a live **Network Transparency Log**.
-- **Ultra-Light & Fluid:** Native C# / WPF (.NET 10) with liquid-droplet spring animations (`0 FPS` at rest), **`~21–27 MB` private working set** in Low-Resource / Normal mode, `asInvoker` least privilege, and **zero global keyboard hooks (`WH_KEYBOARD_LL`)**.
+- **Ultra-Light & Fluid (9–30 MB RAM):** Native C# / WPF (.NET 10) with liquid-droplet spring animations (`0 FPS` at rest) — **~30 MB RAM active / 15–20 MB standby** in Normal mode, and down to **~15 MB active / ~9 MB in standby** in Low-Resource mode, with `asInvoker` least privilege and **zero global keyboard hooks (`WH_KEYBOARD_LL`)**.
 - **Instant Bilingual UI (`EN` ↔ `ES`):** Switch between English and Spanish in real time under **Settings → General** with zero restart.
 
 ### Quick Start & Usage Guide (English)
@@ -81,7 +94,7 @@ Get the latest release from **[GitHub Releases](https://github.com/MrTL3/OpenNot
 ### ¿Por qué Open Notch?
 - **100 % Gratuito y Open Source real:** Todas las funciones —Floating Pill, Barra superior mínima, Frosted Glass, Multi-Monitor, Calendario mensual + importación `.ics`, Clima adaptativo al cielo, Asistente IA (Ollama + OpenAI + Gemini BYOK), Traductor y Plugins con ventana propia— son gratis para siempre, sin suscripciones ni muro de pago.
 - **Offline por defecto (`StrictOfflineMode = true`):** En un arranque limpio realiza **`0` peticiones de red salientes**. Toda función online es estrictamente opt-in mediante `INetworkPolicyGateway` con **Registro de Transparencia de Red** en vivo.
-- **Ultraligero y fluido:** Nativo en C# / WPF (.NET 10) con animaciones viscosas tipo gota (`0 FPS` en reposo), **`~21–27 MB` de RAM privada** en modo Bajos Recursos / Normal, mínimo privilegio `asInvoker` y **cero hooks globales de teclado (`WH_KEYBOARD_LL`)**.
+- **Ultraligero y fluido (9–30 MB de RAM):** Nativo en C# / WPF (.NET 10) con animaciones viscosas tipo gota (`0 FPS` en reposo) — **~30 MB de RAM en uso / 15–20 MB en reposo** en modo Normal, y hasta **~15 MB en uso / ~9 MB en reposo** en modo Bajos Recursos, con mínimo privilegio `asInvoker` y **cero hooks globales de teclado (`WH_KEYBOARD_LL`)**.
 - **Cambio de idioma al instante (`ES` ↔ `EN`):** Cambia entre Español e Inglés en tiempo real desde **Configuración → General** sin reiniciar.
 
 ### Guía rápida de uso (Español)
