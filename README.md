@@ -16,11 +16,21 @@
 
 <br />
 
+<img src="assets/mockups/open-notch-demo.gif" alt="Open Notch — Live Windows 11 Dynamic Notch Demo" width="880" />
+
+<br />
+
+<details>
+<summary><strong>📸 View High-DPI UI Previews / Ver vistas detalladas de la interfaz</strong></summary>
+<br />
+
 <img src="assets/mockups/open-notch-hero.png" alt="Open Notch — Windows 11 OLED Dynamic Notch Media & Lyrics" width="880" />
 
 <br />
 
 <img src="assets/mockups/open-notch-showcase.png" alt="Open Notch — Pomodoro, System Monitor, Today & Calendar, and Standalone Plugin Windows" width="880" />
+
+</details>
 
 </div>
 
