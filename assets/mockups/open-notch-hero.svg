@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" width="1120" height="490" role="img" aria-label="Open Notch — Authentic Windows 11 OLED Dynamic Notch">
+  <defs>
+    <!-- Subtle modern Windows 11 dark desktop wallpaper behind the notch -->
+    <linearGradient id="wallpaper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0C111D" />
+      <stop offset="50%" stop-color="#131B2E" />
+      <stop offset="100%" stop-color="#0A0E17" />
+    </linearGradient>
+    <radialGradient id="bloomBlue" cx="22%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bloomViolet" cx="80%" cy="38%" r="46%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0" />
+    </radialGradient>
+    <!-- Album artwork gradient (night forest sky vibe matching real Media screenshot) -->
+    <linearGradient id="albumSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#13254C" />
+      <stop offset="60%" stop-color="#1D3E78" />
+      <stop offset="100%" stop-color="#0E1A14" />
+    </linearGradient>
+    <filter id="notchShadow" x="-12%" y="-5%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.78" />
+    </filter>
+    <clipPath id="artClip">
+      <rect x="272" y="68" width="58" height="58" rx="9" />
+    </clipPath>
+  </defs>
+
+  <!-- Desktop Background -->
+  <rect width="1120" height="490" fill="url(#wallpaper)" />
+  <rect width="1120" height="490" fill="url(#bloomBlue)" />
+  <rect width="1120" height="490" fill="url(#bloomViolet)" />
+
+  <!-- Subtle Windows 11 dark app window behind the notch -->
+  <rect x="48" y="48" width="1024" height="394" rx="14" fill="#12161F" fill-opacity="0.76" stroke="#FFFFFF" stroke-opacity="0.07" />
+  <line x1="48" y1="88" x2="1072" y2="88" stroke="#FFFFFF" stroke-opacity="0.06" />
+  <circle cx="76" cy="68" r="4.5" fill="#FFFFFF" fill-opacity="0.14" />
+  <circle cx="94" cy="68" r="4.5" fill="#FFFFFF" fill-opacity="0.14" />
+  <circle cx="112" cy="68" r="4.5" fill="#FFFFFF" fill-opacity="0.14" />
+  <!-- Faint mock editor lines in background -->
+  <rect x="78" y="114" width="102" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.06" />
+  <rect x="78" y="136" width="76" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.045" />
+  <rect x="78" y="158" width="90" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.045" />
+  <rect x="78" y="218" width="110" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.05" />
+  <rect x="920" y="114" width="118" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.05" />
+  <rect x="936" y="136" width="102" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.04" />
+
+  <!-- Top monitor bezel hairline -->
+  <rect x="0" y="0" width="1120" height="2" fill="#000000" />
+
+  <!-- AUTHENTIC OPEN NOTCH SHELL: Flush top bezel + concave ears + true OLED #000000 body -->
+  <g filter="url(#notchShadow)">
+    <path d="M 186 0
+             C 206 0, 212 9, 212 26
+             L 212 344
+             C 212 368, 232 388, 256 388
+             L 864 388
+             C 888 388, 908 368, 908 344
+             L 908 26
+             C 908 9, 914 0, 934 0
+             Z"
+          fill="#000000" />
+    <!-- Ultra-subtle inner rim (open at top so it blends flush into bezel) -->
+    <path d="M 212 18
+             L 212 344
+             C 212 368, 232 388, 256 388
+             L 864 388
+             C 888 388, 908 368, 908 344
+             L 908 18"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-opacity="0.08"
+          stroke-width="1" />
+  </g>
+
+  <!-- TOP HEADER BAR (Pixel-faithful to NotchWindow.xaml) -->
+  <text x="252" y="38" fill="#FFFFFF" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700">Media</text>
+  <text x="560" y="37" text-anchor="middle" fill="#A1A1AA" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5">Mon 7 Dec · 20:15</text>
+
+  <!-- Right Header Controls: Smiling Green Lumen + Crisp Pin + Crisp Gear -->
+  <circle cx="776" cy="31" r="15" fill="#172A20" />
+  <circle cx="776" cy="31" r="10.5" fill="#4ADE80" />
+  <circle cx="772.5" cy="29.3" r="1.4" fill="#050806" />
+  <circle cx="779.5" cy="29.3" r="1.4" fill="#050806" />
+  <path d="M 772.5 33.4 Q 776 36.4 779.5 33.4" fill="none" stroke="#050806" stroke-width="1.5" stroke-linecap="round" />
+
+  <!-- Crisp Vector Pin Icon -->
+  <g transform="translate(807, 22)" stroke="#C8C8CE" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 10.5 1.5 L 16.5 7.5 L 14.5 9.5 L 12 8.5 L 9.5 11 L 10.5 13.5 L 8.5 15.5 L 5.5 12.5 L 1.5 16.5 L 5.5 12.5 L 2.5 9.5 L 4.5 7.5 L 7 8.5 L 9.5 6 L 8.5 3.5 Z" />
+  </g>
+
+  <!-- Crisp Vector Settings Gear Icon -->
+  <g transform="translate(848, 22)" stroke="#E4E4E7" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="9" r="2.8" />
+    <path d="M 9 1.8 L 10.4 3.4 L 12.5 2.8 L 13.2 4.8 L 15.2 5.5 L 14.6 7.6 L 16.2 9 L 14.6 10.4 L 15.2 12.5 L 13.2 13.2 L 12.5 15.2 L 10.4 14.6 L 9 16.2 L 7.6 14.6 L 5.5 15.2 L 4.8 13.2 L 2.8 12.5 L 3.4 10.4 L 1.8 9 L 3.4 7.6 L 2.8 5.5 L 4.8 4.8 L 5.5 2.8 L 7.6 3.4 Z" />
+  </g>
+
+  <!-- LEFT & RIGHT CAROUSEL ARROWS (< >) -->
+  <path d="M 244 184 L 238 190 L 244 196" fill="none" stroke="#71717A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 876 184 L 882 190 L 876 196" fill="none" stroke="#71717A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- MEDIA VIEW CONTENT (Exact layout of real MediaLyricsView.xaml) -->
+  <!-- Album Artwork -->
+  <g clip-path="url(#artClip)">
+    <rect x="272" y="68" width="58" height="58" fill="url(#albumSky)" />
+    <!-- Subtle stars -->
+    <circle cx="288" cy="80" r="0.9" fill="#FFFFFF" fill-opacity="0.8" />
+    <circle cx="312" cy="76" r="1.1" fill="#FFFFFF" fill-opacity="0.7" />
+    <circle cx="301" cy="88" r="0.8" fill="#FFFFFF" fill-opacity="0.6" />
+    <circle cx="320" cy="86" r="0.7" fill="#FFFFFF" fill-opacity="0.55" />
+    <!-- Dark forest silhouettes -->
+    <path d="M 272 126 L 272 103 L 281 94 L 289 106 L 298 98 L 308 110 L 318 99 L 330 112 L 330 126 Z" fill="#0B1810" />
+    <path d="M 272 126 L 272 111 L 285 104 L 297 115 L 312 106 L 330 118 L 330 126 Z" fill="#132A1B" fill-opacity="0.85" />
+  </g>
+  <rect x="272" y="68" width="58" height="58" rx="9" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+
+  <text x="346" y="84" fill="#5CC8FF" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="600">Spotify</text>
+  <text x="346" y="107" fill="#FFFFFF" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700">Stay a little longer</text>
+  <text x="346" y="127" fill="#9E9EA8" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14">Kingsley Thomas · Stay a little longer</text>
+
+  <!-- Mini-Lumen Companion Dancing Above Seek Thumb -->
+  <g transform="translate(546, 136)">
+    <!-- Tiny floating music note -->
+    <path d="M 20 8 L 20 2 L 25 1 L 25 6" fill="none" stroke="#5CC8FF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="18.8" cy="8.5" r="1.4" fill="#5CC8FF" />
+    <!-- Mini-Lumen body -->
+    <circle cx="8" cy="14" r="7.2" fill="#5CC8FF" />
+    <circle cx="5.8" cy="12.8" r="1.15" fill="#000000" />
+    <circle cx="10.2" cy="12.8" r="1.15" fill="#000000" />
+    <path d="M 5.8 15.8 Q 8 17.8 10.2 15.8" fill="none" stroke="#000000" stroke-width="1.15" stroke-linecap="round" />
+  </g>
+
+  <!-- Full-Width Cyan Seek Slider + Timestamps -->
+  <rect x="272" y="164" width="576" height="4.5" rx="2.25" fill="#2A2A2F" />
+  <rect x="272" y="164" width="284" height="4.5" rx="2.25" fill="#5CC8FF" />
+  <circle cx="556" cy="166.25" r="7" fill="#FFFFFF" stroke="#5CC8FF" stroke-width="2" />
+  <text x="272" y="189" fill="#B4B4BE" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13">01:36</text>
+  <text x="848" y="189" text-anchor="end" fill="#8A8A94" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13">03:22</text>
+
+  <!-- Centered Transport Controls + Right Lyrics Toggle Button -->
+  <!-- Previous (|<) -->
+  <g transform="translate(495, 223)" fill="none" stroke="#E4E4E7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="2" y1="2" x2="2" y2="17" />
+    <polygon points="15,2 4.5,9.5 15,17" />
+  </g>
+  <!-- Solid Cyan Pause Circle -->
+  <circle cx="560" cy="232" r="23.5" fill="#5CC8FF" />
+  <rect x="552.5" y="223.5" width="4.6" height="17" rx="1.4" fill="none" stroke="#0A141A" stroke-width="1.7" />
+  <rect x="562.5" y="223.5" width="4.6" height="17" rx="1.4" fill="none" stroke="#0A141A" stroke-width="1.7" />
+  <!-- Next (>|) -->
+  <g transform="translate(609, 223)" fill="none" stroke="#E4E4E7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="2,2 12.5,9.5 2,17" />
+    <line x1="15" y1="2" x2="15" y2="17" />
+  </g>
+
+  <!-- Right Lyrics Button -->
+  <rect x="756" y="214" width="92" height="36" rx="10" fill="#141418" stroke="#FFFFFF" stroke-opacity="0.08" />
+  <text x="772" y="236" fill="#E4E4E7" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600">A</text>
+  <text x="780" y="238" fill="#E4E4E7" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600">A</text>
+  <text x="795" y="237" fill="#FFFFFF" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="600">Lyrics</text>
+
+  <!-- Bottom Volume Slider Row -->
+  <g transform="translate(274, 275)" fill="none" stroke="#B4B4BE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="1.5,5.5 5,5.5 9,2 9,13 5,9.5 1.5,9.5" />
+    <path d="M 11.8 4.8 C 13.5 6.4, 13.5 8.6, 11.8 10.2" />
+  </g>
+  <rect x="308" y="280.5" width="496" height="4.5" rx="2.25" fill="#2A2A2F" />
+  <rect x="308" y="280.5" width="160" height="4.5" rx="2.25" fill="#5CC8FF" />
+  <circle cx="468" cy="282.75" r="6.8" fill="#FFFFFF" stroke="#5CC8FF" stroke-width="2" />
+  <text x="848" y="287" text-anchor="end" fill="#D4D4D8" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13">30%</text>
+
+  <!-- BOTTOM FLOATING ICON DOCK (Exact match to real NotchWindow.xaml SegmentedTabBar) -->
+  <rect x="336" y="325" width="448" height="40" rx="20" fill="#141417" stroke="#FFFFFF" stroke-opacity="0.06" />
+  <!-- Active Tab Rounded Pill (Media) -->
+  <rect x="348" y="330" width="42" height="30" rx="11" fill="#28282E" />
+
+  <!-- 9 Pure Monochrome Fluent Vector Dock Icons -->
+  <!-- 1. Media (Active Cyan) -->
+  <g transform="translate(361, 336)" fill="none" stroke="#5CC8FF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 6 13.5 L 6 4 L 14.5 2 L 14.5 11.5" />
+    <circle cx="3.8" cy="13.5" r="2.2" />
+    <circle cx="12.3" cy="11.5" r="2.2" />
+  </g>
+  <!-- 2. Pomodoro -->
+  <g transform="translate(410, 336)" fill="none" stroke="#9A9AA4" stroke-width="1.5" stroke-linecap="round">
+    <circle cx="8" cy="10" r="6.2" />
+    <line x1="8" y1="10" x2="8" y2="6.5" />
+    <line x1="6" y1="1.8" x2="10" y2="1.8" />
+    <line x1="12.5" y1="4.8" x2="14" y2="3.3" />
+  </g>
+  <!-- 3. Water (Solid muted droplet matching real screenshot) -->
+  <path d="M 467 336.5 C 467 336.5, 461.5 343.5, 461.5 347 A 5.5 5.5 0 0 0 472.5 347 C 472.5 343.5, 467 336.5, 467 336.5 Z" fill="#9A9AA4" />
+  <!-- 4. File Shelf -->
+  <path d="M 508 339 L 513.5 339 L 515.5 341 L 523 341 L 523 351 L 508 351 Z" fill="none" stroke="#9A9AA4" stroke-width="1.5" stroke-linejoin="round" />
+  <!-- 5. Clipboard -->
+  <g transform="translate(557, 336)" fill="none" stroke="#9A9AA4" stroke-width="1.45" stroke-linejoin="round">
+    <rect x="2" y="3" width="10.5" height="12.5" rx="1.8" />
+    <rect x="5" y="1" width="4.5" height="3" rx="1" />
+    <rect x="8.5" y="7.5" width="6" height="8" rx="1.2" fill="#141417" />
+  </g>
+  <!-- 6. Today & Calendar -->
+  <g transform="translate(605, 336)" fill="none" stroke="#9A9AA4" stroke-width="1.45" stroke-linejoin="round">
+    <rect x="1.5" y="3" width="13.5" height="12" rx="2" />
+    <line x1="1.5" y1="7" x2="15" y2="7" />
+    <circle cx="5.5" cy="10.5" r="0.8" fill="#9A9AA4" />
+    <circle cx="8.5" cy="10.5" r="0.8" fill="#9A9AA4" />
+    <circle cx="11.5" cy="10.5" r="0.8" fill="#9A9AA4" />
+  </g>
+  <!-- 7. Utilities -->
+  <g transform="translate(653, 336)" fill="none" stroke="#9A9AA4" stroke-width="1.45" stroke-linecap="round">
+    <line x1="4.5" y1="2" x2="4.5" y2="15" />
+    <circle cx="4.5" cy="6" r="2" fill="#141417" />
+    <line x1="11.5" y1="2" x2="11.5" y2="15" />
+    <circle cx="11.5" cy="11" r="2" fill="#141417" />
+  </g>
+  <!-- 8. System Monitor -->
+  <g transform="translate(701, 336)" fill="none" stroke="#9A9AA4" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="1" y="2.5" width="14" height="12" rx="2" />
+    <polyline points="3,9.5 5.8,9.5 7.2,5.5 9.2,11.5 10.8,8.5 13,8.5" />
+  </g>
+  <!-- 9. Standalone Plugin (Focus Pulse) -->
+  <path d="M 757 336.5 L 751.5 344.5 L 756.2 344.5 L 754.2 351.5 L 761 342.5 L 756.2 342.5 Z" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-linejoin="round" />
+
+  <!-- Subtle Windows 11 Taskbar at bottom -->
+  <rect x="0" y="454" width="1120" height="36" fill="#090C14" fill-opacity="0.88" />
+  <line x1="0" y1="454" x2="1120" y2="454" stroke="#FFFFFF" stroke-opacity="0.07" />
+  <rect x="498" y="463" width="18" height="18" rx="3" fill="#5CC8FF" fill-opacity="0.9" />
+  <rect x="528" y="463" width="18" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.16" />
+  <rect x="558" y="463" width="18" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.16" />
+  <rect x="588" y="463" width="18" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.16" />
+</svg>

@@ -15,11 +15,11 @@
 
 <br />
 
-<img src="assets/mockups/open-notch-hero.jpg" alt="Open Notch — Windows 11 OLED Dynamic Notch Media & Lyrics Mockup" width="880" />
+<img src="assets/mockups/open-notch-hero.png" alt="Open Notch — Windows 11 OLED Dynamic Notch Media & Lyrics" width="880" />
 
 <br />
 
-<img src="assets/mockups/open-notch-showcase.svg" alt="Open Notch — Pomodoro, System Monitor, Calendar, File Shelf, Weather & Standalone Plugins" width="880" />
+<img src="assets/mockups/open-notch-showcase.png" alt="Open Notch — Pomodoro, System Monitor, Today & Calendar, and Standalone Plugin Windows" width="880" />
 
 </div>
 
