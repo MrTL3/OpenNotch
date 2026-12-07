@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: MPL-2.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.9.0.schema.json
+#
+# Open Notch 1.0 — WinGet Manifest Template (Singleton Schema 1.9.0)
+#
+# IMPORTANT:
+#   Replace <RELEASE_TAG_URL> and <SHA256_UPPERCASE> with the published GitHub Release URL
+#   and verified SHA-256 checksum from artifacts/SHA256SUMS.txt before submitting a PR to
+#   https://github.com/microsoft/winget-pkgs.
+#   Note: Local builds are UNSIGNED; public releases are planned to be signed via SignPath Foundation.
+
+PackageIdentifier: OpenNotch.OpenNotch
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: Open Notch Contributors
+PublisherUrl: https://github.com/OpenNotch/OpenNotch
+PublisherSupportUrl: https://github.com/OpenNotch/OpenNotch/issues
+PrivacyUrl: https://github.com/OpenNotch/OpenNotch/blob/main/PRIVACY.md
+Author: Open Notch Contributors
+PackageName: Open Notch
+PackageUrl: https://github.com/OpenNotch/OpenNotch
+License: MPL-2.0
+LicenseUrl: https://github.com/OpenNotch/OpenNotch/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Open Notch Contributors
+ShortDescription: Native, free, open-source, offline-by-default Dynamic Notch for Windows 11.
+Description: >-
+  Open Notch transforms the top edge of Windows 11 monitors into a fluid, native Dynamic Notch
+  with SMTC media controls, File Shelf, password-manager-aware clipboard history, offline
+  productivity utilities, system HUDs, and an extensible plugin SDK — with zero telemetry,
+  zero required accounts, strict asInvoker execution, and 0 outbound network requests on clean install.
+Moniker: opennotch
+Tags:
+  - dynamic-notch
+  - windows-11
+  - productivity
+  - media-controls
+  - file-shelf
+  - privacy
+  - open-source
+  - wpf
+ReleaseNotesUrl: https://github.com/OpenNotch/OpenNotch/releases/tag/v1.0.0
+Dependencies:
+  PackageDependencies:
+    - PackageIdentifier: Microsoft.DotNet.DesktopRuntime.10
+      MinimumVersion: 10.0.0
+Installers:
+  - Architecture: x64
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: OpenNotch.exe
+        PortableCommandAlias: opennotch
+    Scope: user
+    InstallerUrl: https://github.com/OpenNotch/OpenNotch/releases/download/v1.0.0/OpenNotch-1.0.0-win-x64-portable.zip
+    InstallerSha256: <REPLACE_WITH_UPPERCASE_SHA256_FROM_SHA256SUMS_TXT>
+    UpgradeBehavior: install
+  - Architecture: x64
+    InstallerType: inno
+    Scope: user
+    InstallerUrl: https://github.com/OpenNotch/OpenNotch/releases/download/v1.0.0/OpenNotch-1.0.0-win-x64-setup.exe
+    InstallerSha256: <REPLACE_WITH_UPPERCASE_SHA256_WHEN_INNO_SETUP_BUILT>
+    UpgradeBehavior: install
+ManifestType: singleton
+ManifestVersion: 1.9.0

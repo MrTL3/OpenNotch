@@ -1,0 +1,21 @@
+Open Notch
+Copyright (c) 2026 Open Notch Contributors
+
+This software is free and open-source:
+- Core application and libraries: Mozilla Public License 2.0 (MPL-2.0) — see LICENSE
+- Public Plugin SDK (OpenNotch.PluginSdk) and sample plugins: Apache License 2.0 (Apache-2.0) — see LICENSE-SDK
+
+MANDATORY ATTRIBUTION NOTICE (CLONES, FORKS, AND DERIVATIVE WORKS)
+------------------------------------------------------------------
+Any clone, fork, redistribution, or derivative project that uses or incorporates
+code, assets, or SDK contracts from Open Notch MUST:
+
+1. Preserve this NOTICE file, LICENSE, LICENSE-SDK, and THIRD-PARTY-NOTICES.md
+   in the distributed source and binary packages (as required by MPL-2.0 §3.1/§3.4
+   and Apache-2.0 §4(d)).
+2. Clearly attribute the original Open Notch repository in the project's README,
+   About section, or documentation with a visible credit and link to the original
+   upstream repository:
+     "Based on Open Notch — https://github.com/MrTL3/OpenNotch"
+3. Clearly mark any modifications made to MPL-2.0 source files and make modified
+   MPL-2.0 source files available under MPL-2.0.

@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Open Notch
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **Open Notch**! Please never paste API keys or private clipboard contents.
+  - type: input
+    id: version
+    attributes:
+      label: Open Notch Version
+      placeholder: "1.0.0 (portable / source build)"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows 11 Build & Display Setup
+      placeholder: "Windows 11 24H2 (26100), 1920x1080 @ 125% DPI, dual monitor"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and how to reproduce it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log excerpt (optional)
+      description: From `%LOCALAPPDATA%\OpenNotch\logs\opennotch.log` (sanitized).
+      render: text

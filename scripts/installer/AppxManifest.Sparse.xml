@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: MPL-2.0
+  Open Notch 1.0 — Optional Sparse Package Manifest (Package with External Location)
+
+  Purpose:
+    Provides Windows 11 Package Identity exclusively for opt-in WinRT APIs that
+    require identity (UserNotificationListener and StartupTask).
+
+  Strict Least-Privilege Capabilities (2 ONLY):
+    - rescap:runFullTrust (required for Win32 desktop host with external location)
+    - uap3:userNotificationListener (required for opt-in Windows notifications;
+      still prompts for explicit runtime user consent via RequestAccessAsync())
+
+  Deliberately OMITTED capabilities:
+    NO broadFileSystemAccess, NO location, NO microphone, NO webcam, NO contacts,
+    NO appointments, NO internetClientServer, NO privateNetworkClientServer.
+
+  Signing note:
+    This manifest is READY TO SIGN. Before registering via Add-AppxPackage
+    -ExternalLocation, pack with MakeAppx.exe and sign with a trusted certificate
+    (local dev certificate or SignPath Foundation for public releases).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 uap10 desktop rescap">
+
+  <Identity
+    Name="OpenNotch.Desktop"
+    Publisher="CN=Open Notch Contributors"
+    Version="1.0.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Open Notch</DisplayName>
+    <PublisherDisplayName>Open Notch Contributors</PublisherDisplayName>
+    <Description>Native open-source, offline-by-default Dynamic Notch for Windows 11.</Description>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22621.0" MaxVersionTested="10.0.26300.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="es-ES" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application
+      Id="OpenNotchApp"
+      Executable="OpenNotch.exe"
+      uap10:TrustLevel="mediumIL"
+      uap10:RuntimeBehavior="win32App">
+
+      <uap:VisualElements
+        DisplayName="Open Notch"
+        Description="Native open-source Dynamic Notch for Windows 11"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+
+      <Extensions>
+        <!-- Matches OpenNotch.Windows.AutoStartService.PackagedStartupTaskId -->
+        <desktop:Extension Category="windows.startupTask" Executable="OpenNotch.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="OpenNotchStartup" Enabled="false" DisplayName="Open Notch" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Strictly minimal capabilities: ONLY runFullTrust and userNotificationListener -->
+    <rescap:Capability Name="runFullTrust" />
+    <uap3:Capability Name="userNotificationListener" />
+  </Capabilities>
+</Package>

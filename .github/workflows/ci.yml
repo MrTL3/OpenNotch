@@ -1,0 +1,48 @@
+name: Open Notch CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: true
+  CI: true
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 LTS
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies (locked mode)
+        run: dotnet restore OpenNotch.sln --locked-mode
+
+      - name: Build solution (Release x64)
+        run: dotnet build OpenNotch.sln -c Release --no-restore
+
+      - name: Build Sample Plugin
+        run: dotnet build samples\OpenNotch.Plugin.FocusPulse\OpenNotch.Plugin.FocusPulse.csproj -c Release
+
+      - name: Run Architecture & Unit & Integration Tests
+        run: dotnet test OpenNotch.sln -c Release --no-build --verbosity normal
+
+      - name: Vulnerability Audit (NuGet)
+        run: dotnet list OpenNotch.sln package --vulnerable --include-transitive
+
+      - name: Verify Zero Unmanaged Telemetry / WH_KEYBOARD_LL in Core
+        shell: pwsh
+        run: |
+          $hits = Select-String -Path "src\**\*.cs" -Pattern "WH_KEYBOARD_LL|DangerousAcceptAnyServerCertificateValidator|ApplicationInsights|SentrySdk" -SimpleMatch:$false
+          if ($hits) {
+            Write-Error "Forbidden security/privacy pattern detected:`n$($hits | Out-String)"
+            exit 1
+          }

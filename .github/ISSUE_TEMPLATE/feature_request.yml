@@ -1,0 +1,27 @@
+name: Feature Request
+description: Propose a new feature, widget, or plugin SDK capability
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe what workflow you want Open Notch to improve.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Remember Open Notch is 100% free, local-first, offline-by-default, and zero-telemetry.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy & Offline-by-Default check
+      options:
+        - label: Works 100% offline or is strictly opt-in behind NetworkPolicyGateway
+          required: true
+        - label: Does not require admin privileges (asInvoker) or global keyboard hooks
+          required: true

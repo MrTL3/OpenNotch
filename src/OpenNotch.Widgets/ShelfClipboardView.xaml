@@ -1,0 +1,582 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<UserControl x:Class="OpenNotch.Widgets.ShelfClipboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:OpenNotch.Widgets"
+             FontFamily="{DynamicResource OpenNotchFontFamily}"
+             Foreground="{DynamicResource TextPrimary}"
+             SnapsToDevicePixels="True">
+    <UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <local:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+        <local:NotNullOrEmptyToVisibilityConverter x:Key="NotEmptyToVis" />
+        <local:HexColorToBrushConverter x:Key="HexToBrush" />
+        <local:EqualsToBoolConverter x:Key="EqualsToBool" />
+
+        <Style x:Key="FilterChipStyle" TargetType="Button" BasedOn="{StaticResource OpenNotchPillButtonStyle}">
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="MinHeight" Value="20" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Margin" Value="0,0,4,3" />
+        </Style>
+
+        <Style x:Key="DarkTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentInteractive}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorder}" />
+            <Setter Property="BorderThickness" Value="0.75" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="2,0"
+                                          VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="62*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="38*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT 62%: FILE SHELF (Drag-in + Native Drag-out) -->
+            <Border x:Name="ShelfDropContainer"
+                    Grid.Column="0"
+                    AllowDrop="True"
+                    DragOver="ShelfDropContainer_DragOver"
+                    DragLeave="ShelfDropContainer_DragLeave"
+                    Drop="ShelfDropContainer_Drop"
+                    Background="{DynamicResource CardSurface}"
+                    BorderBrush="{DynamicResource ControlBorder}"
+                    BorderThickness="0.75"
+                    CornerRadius="12"
+                    Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Shelf Header -->
+                    <DockPanel Grid.Row="0" Margin="2,0,2,8">
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE8B7;"
+                                       FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource AccentInteractive}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,6,0" />
+                            <TextBlock Text="File Shelf"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                            <Border Margin="6,0,0,0"
+                                    Padding="6,1"
+                                    CornerRadius="8"
+                                    Background="#1AFFFFFF"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ShelfCount}"
+                                           FontSize="10.5"
+                                           Typography.NumeralAlignment="Tabular"
+                                           Foreground="{DynamicResource TextSecondary}" />
+                            </Border>
+                        </StackPanel>
+
+                        <Button DockPanel.Dock="Right"
+                                HorizontalAlignment="Right"
+                                Style="{DynamicResource OpenNotchPillButtonStyle}"
+                                Padding="8,2"
+                                MinHeight="24"
+                                FontSize="11"
+                                Command="{Binding ClearShelfCommand}"
+                                Content="Limpiar todo"
+                                AutomationProperties.Name="Limpiar todo el File Shelf" />
+                    </DockPanel>
+
+                    <!-- Shelf Items List -->
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="{Binding HasShelfItems, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding ShelfItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:ShelfCardViewModel}">
+                                    <Border Margin="0,0,0,6"
+                                            Padding="8"
+                                            CornerRadius="9"
+                                            Background="#12FFFFFF"
+                                            BorderBrush="#26FFFFFF"
+                                            BorderThickness="0.75"
+                                            Cursor="Hand"
+                                            ToolTip="Arrastra esta tarjeta hacia otra app para compartir el archivo"
+                                            PreviewMouseLeftButtonDown="ShelfCard_PreviewMouseLeftButtonDown"
+                                            PreviewMouseMove="ShelfCard_PreviewMouseMove">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="40" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Thumbnail or Extension Badge -->
+                                            <Border Grid.Column="0"
+                                                    Width="36"
+                                                    Height="36"
+                                                    CornerRadius="7"
+                                                    ClipToBounds="True"
+                                                    Background="#1EFFFFFF"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center">
+                                                <Grid>
+                                                    <Image Source="{Binding Thumbnail}"
+                                                           Stretch="UniformToFill"
+                                                           RenderOptions.BitmapScalingMode="HighQuality"
+                                                           Visibility="{Binding HasThumbnail, Converter={StaticResource BoolToVis}}" />
+                                                    <TextBlock Text="{Binding ExtensionBadge}"
+                                                               FontSize="9.5"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource AccentInteractive}"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               Visibility="{Binding HasThumbnail, Converter={StaticResource InvBoolToVis}}" />
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Metadata -->
+                                            <StackPanel Grid.Column="1"
+                                                        Margin="6,0"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           FontSize="12.5"
+                                                           FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding FilePath}" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                    <TextBlock Text="{Binding ExtensionBadge}"
+                                                               FontSize="10.5"
+                                                               Foreground="{DynamicResource AccentInteractive}"
+                                                               Margin="0,0,6,0" />
+                                                    <TextBlock Text="{Binding SizeFormatted}"
+                                                               FontSize="10.5"
+                                                               Typography.NumeralAlignment="Tabular"
+                                                               Foreground="{DynamicResource TextSecondary}"
+                                                               Margin="0,0,6,0" />
+                                                    <TextBlock Text="{Binding StorageModeLabel}"
+                                                               FontSize="10"
+                                                               Foreground="{DynamicResource TextTertiary}" />
+                                                    <TextBlock Text=" · No encontrado"
+                                                               FontSize="10"
+                                                               Foreground="{DynamicResource StateDanger}"
+                                                               Visibility="{Binding ExistsOnDisk, Converter={StaticResource InvBoolToVis}}" />
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- Actions: Abrir, Explorador, Copiar ruta, Quitar -->
+                                            <StackPanel Grid.Column="2"
+                                                        Orientation="Horizontal"
+                                                        VerticalAlignment="Center">
+                                                <Button Style="{DynamicResource OpenNotchIconButtonStyle}"
+                                                        Width="26"
+                                                        Height="26"
+                                                        Command="{Binding DataContext.OpenShelfItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Abrir"
+                                                        AutomationProperties.Name="Abrir archivo">
+                                                    <TextBlock Text="&#xE8A7;"
+                                                               FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                                               FontSize="12" />
+                                                </Button>
+                                                <Button Style="{DynamicResource OpenNotchIconButtonStyle}"
+                                                        Width="26"
+                                                        Height="26"
+                                                        Command="{Binding DataContext.RevealInExplorerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Mostrar en Explorador"
+                                                        AutomationProperties.Name="Mostrar en Explorador">
+                                                    <TextBlock Text="&#xEC50;"
+                                                               FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                                               FontSize="12" />
+                                                </Button>
+                                                <Button Style="{DynamicResource OpenNotchIconButtonStyle}"
+                                                        Width="26"
+                                                        Height="26"
+                                                        Command="{Binding DataContext.CopyShelfPathCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Copiar ruta"
+                                                        AutomationProperties.Name="Copiar ruta del archivo">
+                                                    <TextBlock Text="&#xE8C8;"
+                                                               FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                                               FontSize="12" />
+                                                </Button>
+                                                <Button Style="{DynamicResource OpenNotchIconButtonStyle}"
+                                                        Width="26"
+                                                        Height="26"
+                                                        Command="{Binding DataContext.RemoveShelfItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Quitar del Shelf"
+                                                        AutomationProperties.Name="Quitar archivo">
+                                                    <TextBlock Text="&#xE711;"
+                                                               FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource StateDanger}" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Empty Drop Zone State -->
+                    <Border Grid.Row="1"
+                            CornerRadius="10"
+                            BorderBrush="#4260CDFF"
+                            BorderThickness="1.2"
+                            Background="#0C60CDFF"
+                            Padding="16"
+                            Visibility="{Binding HasShelfItems, Converter={StaticResource InvBoolToVis}}">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE898;"
+                                       FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                       FontSize="24"
+                                       Foreground="{DynamicResource AccentInteractive}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,8" />
+                            <TextBlock Text="Arrastra archivos aquí"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="Suelta archivos para aparcarlos y arrástralos fuera a cualquier ventana sin perder el original."
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT 38%: PRIVATE VOLATILE CLIPBOARD -->
+            <Border Grid.Column="2"
+                    Background="{DynamicResource CardSurface}"
+                    BorderBrush="{DynamicResource ControlBorder}"
+                    BorderThickness="0.75"
+                    CornerRadius="12"
+                    Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Clipboard Header + Incognito + Clear -->
+                    <Grid Grid.Row="0" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="Portapapeles"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,6,0" />
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center">
+                            <ToggleButton IsChecked="{Binding IsIncognitoPaused, Mode=TwoWay}"
+                                          Foreground="{DynamicResource TextPrimary}"
+                                          Cursor="Hand"
+                                          Margin="0,0,4,0"
+                                          ToolTip="Modo Incógnito (pausa la captura de historial)"
+                                          AutomationProperties.Name="Modo Incógnito">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="IncogBorder"
+                                                Padding="6,2"
+                                                CornerRadius="7"
+                                                Background="#18FFFFFF"
+                                                BorderBrush="{DynamicResource ControlBorder}"
+                                                BorderThickness="0.75">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xED1A;"
+                                                           FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           FontSize="10.5"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,4,0" />
+                                                <TextBlock Text="Incógnito"
+                                                           Foreground="{DynamicResource TextPrimary}"
+                                                           FontSize="10"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="IncogBorder" Property="Background" Value="#33F7C948" />
+                                                <Setter TargetName="IncogBorder" Property="BorderBrush" Value="{DynamicResource StateWarning}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <Button Style="{DynamicResource OpenNotchIconButtonStyle}"
+                                    Width="22"
+                                    Height="22"
+                                    Command="{Binding ClearClipboardCommand}"
+                                    ToolTip="Vaciar historial"
+                                    AutomationProperties.Name="Vaciar historial del portapapeles">
+                                <TextBlock Text="&#xE74D;"
+                                           FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource StateDanger}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Instant Search Box -->
+                    <Grid Grid.Row="1" Margin="0,0,0,6">
+                        <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                                 Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Buscar en el portapapeles" />
+                        <TextBlock Text="Buscar en historial..."
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextTertiary}"
+                                   Margin="10,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding SearchQuery, Converter={StaticResource NotEmptyToVis}, ConverterParameter=Invert}" />
+                    </Grid>
+
+                    <!-- Category Filter Chips -->
+                    <WrapPanel Grid.Row="2" Margin="0,0,0,4">
+                        <Button Style="{StaticResource FilterChipStyle}" Content="Todo" Command="{Binding SetCategoryFilterCommand}" CommandParameter="All" />
+                        <Button Style="{StaticResource FilterChipStyle}" Content="Texto" Command="{Binding SetCategoryFilterCommand}" CommandParameter="Text" />
+                        <Button Style="{StaticResource FilterChipStyle}" Content="Código" Command="{Binding SetCategoryFilterCommand}" CommandParameter="Code" />
+                        <Button Style="{StaticResource FilterChipStyle}" Content="URL" Command="{Binding SetCategoryFilterCommand}" CommandParameter="Url" />
+                        <Button Style="{StaticResource FilterChipStyle}" Content="Color" Command="{Binding SetCategoryFilterCommand}" CommandParameter="ColorHex" />
+                        <Button Style="{StaticResource FilterChipStyle}" Content="Imagen" Command="{Binding SetCategoryFilterCommand}" CommandParameter="Image" />
+                    </WrapPanel>
+
+                    <!-- Clipboard Entries List -->
+                    <ScrollViewer Grid.Row="3"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="{Binding HasClipboardEntries, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding ClipboardEntries}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:ClipboardEntryViewModel}">
+                                    <Border Margin="0,0,0,5"
+                                            CornerRadius="8"
+                                            Background="#12FFFFFF"
+                                            BorderBrush="#24FFFFFF"
+                                            BorderThickness="0.75">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Clickable Copy Area -->
+                                            <Button Grid.Column="0"
+                                                    Command="{Binding DataContext.CopyClipboardEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Cursor="Hand"
+                                                    Padding="7,6"
+                                                    ToolTip="Clic para copiar al portapapeles">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="ClipBody"
+                                                                Background="Transparent"
+                                                                CornerRadius="8"
+                                                                Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ClipBody" Property="Background" Value="#14FFFFFF" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+
+                                                <StackPanel>
+                                                    <!-- Image Preview -->
+                                                    <Border CornerRadius="6"
+                                                            ClipToBounds="True"
+                                                            MaxHeight="52"
+                                                            Margin="0,0,0,4"
+                                                            Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}">
+                                                        <Image Source="{Binding ImagePreview}"
+                                                               Stretch="UniformToFill" />
+                                                    </Border>
+
+                                                    <!-- Color Swatch + Text -->
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Border Width="14"
+                                                                Height="14"
+                                                                CornerRadius="4"
+                                                                Margin="0,0,6,0"
+                                                                BorderBrush="#66FFFFFF"
+                                                                BorderThickness="0.75"
+                                                                Background="{Binding ColorSwatchHex, Converter={StaticResource HexToBrush}}"
+                                                                Visibility="{Binding IsColorHex, Converter={StaticResource BoolToVis}}" />
+                                                        <TextBlock Text="{Binding PreviewText}"
+                                                                   FontSize="11.5"
+                                                                   MaxHeight="34"
+                                                                   TextWrapping="Wrap"
+                                                                   TextTrimming="CharacterEllipsis">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsCode}" Value="True">
+                                                                            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, monospace" />
+                                                                            <Setter Property="FontSize" Value="11" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsUrl}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource AccentInteractive}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+
+                                                    <!-- Metadata + Copied Confirmation -->
+                                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                        <TextBlock Text="{Binding CategoryLabel}"
+                                                                   FontSize="9.5"
+                                                                   Foreground="{DynamicResource TextTertiary}"
+                                                                   Margin="0,0,6,0" />
+                                                        <TextBlock Text="{Binding TimeLabel}"
+                                                                   FontSize="9.5"
+                                                                   Typography.NumeralAlignment="Tabular"
+                                                                   Foreground="{DynamicResource TextTertiary}" />
+                                                        <TextBlock Text=" · Copiado ✓"
+                                                                   FontSize="9.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource StateSuccess}"
+                                                                   Visibility="{Binding JustCopied, Converter={StaticResource BoolToVis}}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Button>
+
+                                            <!-- Pin + Remove -->
+                                            <StackPanel Grid.Column="1"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,4,0">
+                                                <Button Style="{DynamicResource OpenNotchIconButtonStyle}"
+                                                        Width="22"
+                                                        Height="22"
+                                                        Command="{Binding DataContext.TogglePinClipboardCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Fijar / Desfijar">
+                                                    <TextBlock Text="&#xE718;"
+                                                               FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                                               FontSize="10.5">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextTertiary}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource AccentInteractive}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Button>
+                                                <Button Style="{DynamicResource OpenNotchIconButtonStyle}"
+                                                        Width="22"
+                                                        Height="22"
+                                                        Command="{Binding DataContext.RemoveClipboardEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Eliminar">
+                                                    <TextBlock Text="&#xE711;"
+                                                               FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                                               FontSize="9.5"
+                                                               Foreground="{DynamicResource TextTertiary}" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Empty Clipboard State -->
+                    <StackPanel Grid.Row="3"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding HasClipboardEntries, Converter={StaticResource InvBoolToVis}}">
+                        <TextBlock Text="Sin entradas en el historial"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextTertiary}"
+                                   TextAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Mandatory Privacy Guarantee Footer -->
+                    <Border Grid.Row="4"
+                            Margin="0,6,0,0"
+                            Padding="6,3"
+                            CornerRadius="6"
+                            Background="#105AD68A">
+                        <TextBlock Text="RAM volátil · Contraseñas excluidas"
+                                   FontSize="10"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource StateSuccess}"
+                                   HorizontalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Transient Feedback Toast -->
+        <Border Grid.Row="1"
+                Margin="0,6,0,0"
+                Padding="10,4"
+                CornerRadius="8"
+                Background="#2260CDFF"
+                HorizontalAlignment="Center"
+                Visibility="{Binding StatusToast, Converter={StaticResource NotEmptyToVis}}">
+            <TextBlock Text="{Binding StatusToast}"
+                       FontSize="11"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource AccentInteractive}" />
+        </Border>
+    </Grid>
+</UserControl>

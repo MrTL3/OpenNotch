@@ -1,0 +1,479 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<Window x:Class="OpenNotch.Settings.OnboardingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Bienvenido a Open Notch"
+        Width="760"
+        Height="580"
+        MinWidth="680"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        AllowsTransparency="False"
+        Background="#FF121318"
+        Foreground="{StaticResource TextPrimary}"
+        FontFamily="{StaticResource OpenNotchFontFamily}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/OpenNotch.Settings;component/Themes/SettingsThemeResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38"
+                      CornerRadius="8"
+                      GlassFrameThickness="-1"
+                      ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Grid Background="{StaticResource SettingsWindowTintBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Custom Title Bar -->
+        <Grid Grid.Row="0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                <Border Width="18" Height="10" CornerRadius="5" Background="{StaticResource SettingsAccentFillBrush}" Margin="0,0,10,0" />
+                <TextBlock Text="Open Notch" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                <TextBlock Text="•  Asistente de bienvenida" FontSize="12" Foreground="{StaticResource TextTertiary}" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button Content="&#xE8BB;"
+                    HorizontalAlignment="Right"
+                    Style="{StaticResource SettingsCloseButtonStyle}"
+                    Click="OnCloseClick"
+                    ToolTip="Cerrar" />
+        </Grid>
+
+        <!-- Step Indicator Bar -->
+        <Border Grid.Row="1" BorderBrush="{StaticResource SettingsDividerBrush}" BorderThickness="0,1,0,1" Padding="28,12" Background="#440E0F14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="38" Height="5" CornerRadius="2.5" Margin="0,0,8,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#26FFFFFF" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="1">
+                                        <Setter Property="Background" Value="{StaticResource SettingsAccentFillBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="2">
+                                        <Setter Property="Background" Value="{StaticResource StateSuccess}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="3">
+                                        <Setter Property="Background" Value="{StaticResource StateSuccess}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="4">
+                                        <Setter Property="Background" Value="{StaticResource StateSuccess}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                    <Border Width="38" Height="5" CornerRadius="2.5" Margin="0,0,8,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#26FFFFFF" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="2">
+                                        <Setter Property="Background" Value="{StaticResource SettingsAccentFillBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="3">
+                                        <Setter Property="Background" Value="{StaticResource StateSuccess}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="4">
+                                        <Setter Property="Background" Value="{StaticResource StateSuccess}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                    <Border Width="38" Height="5" CornerRadius="2.5" Margin="0,0,8,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#26FFFFFF" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="3">
+                                        <Setter Property="Background" Value="{StaticResource SettingsAccentFillBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="4">
+                                        <Setter Property="Background" Value="{StaticResource StateSuccess}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                    <Border Width="38" Height="5" CornerRadius="2.5">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#26FFFFFF" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentStep}" Value="4">
+                                        <Setter Property="Background" Value="{StaticResource SettingsAccentFillBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" Text="{Binding StepProgressLabel}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Step Content Area -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="32,24">
+            <Grid>
+                <!-- =============================================================== -->
+                <!-- STEP 1: Bienvenida + Garantía Offline-by-Default (0 telemetría) -->
+                <!-- =============================================================== -->
+                <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource ValueEqualsToVisibilityConverter}, ConverterParameter=1}">
+                    <Border Width="88" Height="22" CornerRadius="11" Background="#FF0A0A0C" BorderBrush="#44FFFFFF" BorderThickness="1" HorizontalAlignment="Left" Margin="0,0,0,16">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource StateSuccess}" Margin="0,0,6,0" />
+                            <Border Width="34" Height="4" CornerRadius="2" Background="#66FFFFFF" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Bienvenido a Open Notch" Style="{StaticResource SettingsPageTitleStyle}" />
+                    <TextBlock Text="Un centro vivo minimalista para Windows 11 diseñado bajo privacidad verificable, fluidez nativa y control total del usuario."
+                               Style="{StaticResource SettingsPageSubtitleStyle}" />
+
+                    <Border Style="{StaticResource SettingsSuccessBannerStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Garantía Offline-by-Default • 0 Telemetría" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource StateSuccess}" Margin="0,0,0,4" />
+                            <TextBlock Text="En una instalación limpia, Open Notch genera exactamente 0 paquetes salientes. Sin cuentas obligatorias, sin analíticas, sin seguimiento y sin procesos en segundo plano ocultos."
+                                       FontSize="12.5" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <UniformGrid Columns="2" Margin="0,4,0,0">
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,8,8">
+                            <StackPanel>
+                                <TextBlock Text="Registro de Transparencia de Red" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Cada petición opt-in pasa por una única puerta de enlace (INetworkPolicyGateway) con auditoría local en vivo." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="Portapapeles en RAM volátil" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="El historial permanece solo en memoria y excluye automáticamente gestores de contraseñas conocidos." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,8,0">
+                            <StackPanel>
+                                <TextBlock Text="Secretos cifrados con Windows DPAPI" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Si decides añadir una clave BYOK de IA, nunca se escribe en settings.json." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0">
+                            <StackPanel>
+                                <TextBlock Text="Software libre (MPL-2.0 / Apache-2.0)" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Núcleo abierto, modular y auditable con SDK de plugins declarativo." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </StackPanel>
+
+                <!-- =============================================================== -->
+                <!-- STEP 2: Elige estilo (Docked/Floating/Minimal) + Tema (OLED/Frosted) -->
+                <!-- =============================================================== -->
+                <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource ValueEqualsToVisibilityConverter}, ConverterParameter=2}">
+                    <TextBlock Text="Elige tu estilo y superficie" Style="{StaticResource SettingsPageTitleStyle}" />
+                    <TextBlock Text="Puedes cambiar el anclaje, escala y tema en cualquier momento desde Configuración." Style="{StaticResource SettingsPageSubtitleStyle}" />
+
+                    <TextBlock Text="Estilo del Notch" Style="{StaticResource SettingsGroupHeaderStyle}" Margin="2,0,0,8" />
+                    <UniformGrid Columns="3" Margin="0,0,0,14">
+                        <RadioButton GroupName="OnboardingAnchor" Style="{StaticResource SettingsOptionCardStyle}" Margin="0,0,8,0"
+                                     IsChecked="{Binding SelectedAnchorMode, Mode=TwoWay, Converter={StaticResource EnumEqualsToBoolConverter}, ConverterParameter=DockedNotch}">
+                            <StackPanel>
+                                <Border Height="36" CornerRadius="6" Background="#20FFFFFF" Margin="0,0,0,10" VerticalAlignment="Top">
+                                    <Border Width="64" Height="14" CornerRadius="0,0,8,8" Background="#FF0A0A0C" BorderBrush="#55FFFFFF" BorderThickness="1,0,1,1" VerticalAlignment="Top" HorizontalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Docked" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Anclado al borde superior con orejas suaves." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="OnboardingAnchor" Style="{StaticResource SettingsOptionCardStyle}" Margin="0,0,8,0"
+                                     IsChecked="{Binding SelectedAnchorMode, Mode=TwoWay, Converter={StaticResource EnumEqualsToBoolConverter}, ConverterParameter=FloatingPill}">
+                            <StackPanel>
+                                <Border Height="36" CornerRadius="6" Background="#20FFFFFF" Margin="0,0,0,10">
+                                    <Border Width="64" Height="14" CornerRadius="7" Background="#FF0A0A0C" BorderBrush="#55FFFFFF" BorderThickness="1" VerticalAlignment="Top" Margin="0,6,0,0" HorizontalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Floating" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Píldora flotante moderna despegada del borde." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="OnboardingAnchor" Style="{StaticResource SettingsOptionCardStyle}" Margin="0"
+                                     IsChecked="{Binding SelectedAnchorMode, Mode=TwoWay, Converter={StaticResource EnumEqualsToBoolConverter}, ConverterParameter=MinimalPill}">
+                            <StackPanel>
+                                <Border Height="36" CornerRadius="6" Background="#20FFFFFF" Margin="0,0,0,10">
+                                    <Border Width="42" Height="10" CornerRadius="5" Background="#FF0A0A0C" BorderBrush="#55FFFFFF" BorderThickness="1" VerticalAlignment="Top" Margin="0,6,0,0" HorizontalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Minimal" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Compacta y discreta, ideal para pestañas de navegador." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </UniformGrid>
+
+                    <TextBlock Text="Tema de superficie" Style="{StaticResource SettingsGroupHeaderStyle}" Margin="2,4,0,8" />
+                    <UniformGrid Columns="2">
+                        <RadioButton GroupName="OnboardingTheme" Style="{StaticResource SettingsOptionCardStyle}" Margin="0,0,8,8"
+                                     IsChecked="{Binding SelectedSurfaceTheme, Mode=TwoWay, Converter={StaticResource EnumEqualsToBoolConverter}, ConverterParameter=OledSolid}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <Border Width="22" Height="12" CornerRadius="6" Background="#FF0A0A0C" BorderBrush="#44FFFFFF" BorderThickness="1" Margin="0,0,8,0" />
+                                    <TextBlock Text="OLED Sólido" Style="{StaticResource SettingsRowTitleStyle}" />
+                                </StackPanel>
+                                <TextBlock Text="Negro puro #0A0A0C de contraste máximo." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="OnboardingTheme" Style="{StaticResource SettingsOptionCardStyle}" Margin="0,0,0,8"
+                                     IsChecked="{Binding SelectedSurfaceTheme, Mode=TwoWay, Converter={StaticResource EnumEqualsToBoolConverter}, ConverterParameter=FrostedDark}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <Border Width="22" Height="12" CornerRadius="6" Background="#D618181C" BorderBrush="#66FFFFFF" BorderThickness="1" Margin="0,0,8,0" />
+                                    <TextBlock Text="Frosted Dark" Style="{StaticResource SettingsRowTitleStyle}" />
+                                </StackPanel>
+                                <TextBlock Text="Cristal oscuro translúcido con brillo especular." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="OnboardingTheme" Style="{StaticResource SettingsOptionCardStyle}" Margin="0,0,8,0"
+                                     IsChecked="{Binding SelectedSurfaceTheme, Mode=TwoWay, Converter={StaticResource EnumEqualsToBoolConverter}, ConverterParameter=AdaptiveWindows11}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <Border Width="22" Height="12" CornerRadius="6" Background="#FFE6E9EF" BorderBrush="#44000000" BorderThickness="1" Margin="0,0,8,0" />
+                                    <TextBlock Text="Adaptativo Windows 11" Style="{StaticResource SettingsRowTitleStyle}" />
+                                </StackPanel>
+                                <TextBlock Text="Sigue el tema claro u oscuro del sistema." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="OnboardingTheme" Style="{StaticResource SettingsOptionCardStyle}" Margin="0"
+                                     IsChecked="{Binding SelectedSurfaceTheme, Mode=TwoWay, Converter={StaticResource EnumEqualsToBoolConverter}, ConverterParameter=DynamicAccent}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <Border Width="22" Height="12" CornerRadius="6" Background="#FF1C2D3D" BorderBrush="#FF60CDFF" BorderThickness="1" Margin="0,0,8,0" />
+                                    <TextBlock Text="Acento Dinámico" Style="{StaticResource SettingsRowTitleStyle}" />
+                                </StackPanel>
+                                <TextBlock Text="Tinte OKLCH acotado según la carátula activa." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </UniformGrid>
+                </StackPanel>
+
+                <!-- =============================================================== -->
+                <!-- STEP 3: Funciones opcionales opt-in transparentes -->
+                <!-- =============================================================== -->
+                <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource ValueEqualsToVisibilityConverter}, ConverterParameter=3}">
+                    <TextBlock Text="Funciones opcionales (Opt-In transparente)" Style="{StaticResource SettingsPageTitleStyle}" />
+                    <TextBlock Text="Todas las funciones que requieren inicio automático o red comienzan desactivadas. Elige solo lo que quieras usar." Style="{StaticResource SettingsPageSubtitleStyle}" />
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Iniciar con Windows" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Lanza Open Notch automáticamente al iniciar tu sesión de usuario." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource SettingsToggleSwitchStyle}" IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Letras sincronizadas vía LRCLIB (Opt-In de red)" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Consulta título/artista en lrclib.net para mostrar letras sincronizadas en la pestaña Media." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource SettingsToggleSwitchStyle}" IsChecked="{Binding EnableSyncedLyricsOptIn, Mode=TwoWay}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Clima local vía Open-Meteo (Opt-In de red)" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Sin API key ni GPS; usa coordenadas redondeadas configurables posteriormente." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource SettingsToggleSwitchStyle}" IsChecked="{Binding EnableWeatherOptIn, Mode=TwoWay}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="IA Local con Ollama (127.0.0.1 — 100% sin internet)" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Conecta únicamente con tu instancia local de Ollama si la tienes instalada." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource SettingsToggleSwitchStyle}" IsChecked="{Binding EnableLocalAiOptIn, Mode=TwoWay}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Ocultar Notch en capturas y pantalla compartida" Style="{StaticResource SettingsRowTitleStyle}" />
+                                <TextBlock Text="Aplica WDA_EXCLUDEFROMCAPTURE para presentaciones y llamadas." Style="{StaticResource SettingsRowDescriptionStyle}" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource SettingsToggleSwitchStyle}" IsChecked="{Binding ExcludeFromScreenCapture, Mode=TwoWay}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Dynamic Network Policy Notice -->
+                    <Border CornerRadius="8" Padding="12,10" Margin="0,6,0,0" BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource SettingsWarningBannerBgBrush}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource SettingsWarningBannerBorderBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding WillStayStrictOffline}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource SettingsSuccessBannerBgBrush}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource SettingsSuccessBannerBorderBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding NetworkPolicyNotice}" FontSize="12" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+
+                <!-- =============================================================== -->
+                <!-- STEP 4: Atajos principales y empezar -->
+                <!-- =============================================================== -->
+                <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource ValueEqualsToVisibilityConverter}, ConverterParameter=4}">
+                    <TextBlock Text="Todo listo — Atajos principales" Style="{StaticResource SettingsPageTitleStyle}" />
+                    <TextBlock Text="Pasa el cursor sobre el borde superior, arrastra archivos al Notch o utiliza estos atajos globales en cualquier momento:" Style="{StaticResource SettingsPageSubtitleStyle}" />
+
+                    <UniformGrid Columns="2" Margin="0,0,0,12">
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,8,8">
+                            <Grid>
+                                <TextBlock Text="Alternar panel expandido" Style="{StaticResource SettingsRowTitleStyle}" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" Padding="9,4" CornerRadius="5" Background="#2260CDFF" BorderBrush="#6660CDFF" BorderThickness="1">
+                                    <TextBlock Text="{Binding HotkeyToggleExpanded}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentInteractive}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,0,8">
+                            <Grid>
+                                <TextBlock Text="Abrir pestaña Media" Style="{StaticResource SettingsRowTitleStyle}" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" Padding="9,4" CornerRadius="5" Background="#2260CDFF" BorderBrush="#6660CDFF" BorderThickness="1">
+                                    <TextBlock Text="{Binding HotkeyOpenMediaTab}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentInteractive}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,8,8">
+                            <Grid>
+                                <TextBlock Text="Abrir File Shelf" Style="{StaticResource SettingsRowTitleStyle}" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" Padding="9,4" CornerRadius="5" Background="#2260CDFF" BorderBrush="#6660CDFF" BorderThickness="1">
+                                    <TextBlock Text="{Binding HotkeyOpenShelfTab}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentInteractive}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,0,8">
+                            <Grid>
+                                <TextBlock Text="Fijar / Desfijar panel" Style="{StaticResource SettingsRowTitleStyle}" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" Padding="9,4" CornerRadius="5" Background="#2260CDFF" BorderBrush="#6660CDFF" BorderThickness="1">
+                                    <TextBlock Text="{Binding HotkeyTogglePin}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentInteractive}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,8,0">
+                            <Grid>
+                                <TextBlock Text="Smart OCR local" Style="{StaticResource SettingsRowTitleStyle}" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" Padding="9,4" CornerRadius="5" Background="#2260CDFF" BorderBrush="#6660CDFF" BorderThickness="1">
+                                    <TextBlock Text="{Binding HotkeyTriggerSmartOcr}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentInteractive}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0">
+                            <Grid>
+                                <TextBlock Text="IA rápida" Style="{StaticResource SettingsRowTitleStyle}" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" Padding="9,4" CornerRadius="5" Background="#2260CDFF" BorderBrush="#6660CDFF" BorderThickness="1">
+                                    <TextBlock Text="{Binding HotkeyTriggerQuickAi}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentInteractive}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Style="{StaticResource SettingsSuccessBannerStyle}">
+                        <TextBlock Text="Consejo: puedes abrir Configuración en cualquier momento desde el icono de la bandeja del sistema o desde el botón de ajustes dentro del Notch."
+                                   FontSize="12.5" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                    </Border>
+
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="{StaticResource StateDanger}"
+                               FontSize="12"
+                               Margin="0,6,0,0"
+                               Visibility="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Footer Action Bar -->
+        <Border Grid.Row="3" BorderBrush="{StaticResource SettingsDividerBrush}" BorderThickness="0,1,0,0" Padding="28,14" Background="#440E0F14">
+            <Grid>
+                <Button Content="Omitir"
+                        HorizontalAlignment="Left"
+                        Style="{StaticResource SettingsSecondaryButtonStyle}"
+                        Command="{Binding SkipCommand}" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Atrás"
+                            Style="{StaticResource SettingsSecondaryButtonStyle}"
+                            Command="{Binding BackCommand}"
+                            Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Margin="0,0,8,0" />
+                    <Button Content="Siguiente"
+                            Style="{StaticResource SettingsPrimaryButtonStyle}"
+                            Command="{Binding NextCommand}"
+                            Visibility="{Binding IsNotLastStep, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    <Button Content="Empezar a usar Open Notch"
+                            Style="{StaticResource SettingsPrimaryButtonStyle}"
+                            Command="{Binding FinishCommand}"
+                            Visibility="{Binding IsLastStep, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

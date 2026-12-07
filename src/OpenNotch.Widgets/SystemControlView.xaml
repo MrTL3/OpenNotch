@@ -1,0 +1,688 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<UserControl x:Class="OpenNotch.Widgets.SystemControlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:OpenNotch.Widgets"
+             FontFamily="{DynamicResource OpenNotchFontFamily}"
+             Foreground="{DynamicResource TextPrimary}"
+             SnapsToDevicePixels="True">
+    <UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <local:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+        <local:NotNullOrEmptyToVisibilityConverter x:Key="NotEmptyToVis" />
+        <local:EqualsToVisibilityConverter x:Key="EqualsToVis" />
+        <local:EqualsToBoolConverter x:Key="EqualsToBool" />
+
+        <Style x:Key="SubSegmentButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="12,3" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Pill"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="Background" Value="#18FFFFFF" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OledMetricTileStyle" TargetType="Border">
+            <Setter Property="Background" Value="#0BFFFFFF" />
+            <Setter Property="BorderBrush" Value="#1CFFFFFF" />
+            <Setter Property="BorderThickness" Value="0.75" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="8,5" />
+        </Style>
+
+        <Style x:Key="CompactSliderStyle" TargetType="Slider">
+            <Setter Property="Height" Value="18" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsMoveToPointEnabled" Value="True" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid VerticalAlignment="Center" Background="Transparent">
+                            <Border Height="4" CornerRadius="2" Background="#28FFFFFF" VerticalAlignment="Center" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="4" CornerRadius="2" Background="{DynamicResource AccentInteractive}" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="4" Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="11" Height="11" Cursor="Hand">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse Fill="#FFFFFFFF"
+                                                         Stroke="{DynamicResource AccentInteractive}"
+                                                         StrokeThickness="1.4" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RamBarStyle" TargetType="ProgressBar">
+            <Setter Property="Height" Value="5" />
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="Background" Value="#22FFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource StateSuccess}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="2.5" />
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="2.5" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsRamWarning}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource StateWarning}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsRamCritical}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource StateDanger}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="QuickActionTileStyle" TargetType="Button" BasedOn="{StaticResource OpenNotchPillButtonStyle}">
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Background" Value="#12FFFFFF" />
+            <Setter Property="BorderBrush" Value="#1CFFFFFF" />
+            <Setter Property="BorderThickness" Value="0.75" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="2,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- TOP SUB-NAVIGATION: Monitor | Controles -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,5">
+            <Border DockPanel.Dock="Left"
+                    Background="#10FFFFFF"
+                    BorderBrush="#1CFFFFFF"
+                    BorderThickness="0.75"
+                    CornerRadius="9"
+                    Padding="3"
+                    HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Monitor"
+                            Command="{Binding SelectSubSectionCommand}"
+                            CommandParameter="Monitor">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SubSegmentButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveSubSection, Converter={StaticResource EqualsToBool}, ConverterParameter=Monitor}" Value="True">
+                                        <Setter Property="Background" Value="#2960CDFF" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Content="Controles"
+                            Command="{Binding SelectSubSectionCommand}"
+                            CommandParameter="Controls">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SubSegmentButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveSubSection, Converter={StaticResource EqualsToBool}, ConverterParameter=Controls}" Value="True">
+                                        <Setter Property="Background" Value="#2960CDFF" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <StackPanel DockPanel.Dock="Right"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                <TextBlock Text="Muestreo 1s bajo demanda"
+                           FontSize="10.5"
+                           Foreground="{DynamicResource TextTertiary}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"
+                           Visibility="{Binding ActiveSubSection, Converter={StaticResource EqualsToVis}, ConverterParameter=Monitor}" />
+                <Button Style="{DynamicResource OpenNotchIconButtonStyle}"
+                        Width="26"
+                        Height="26"
+                        Command="{Binding RefreshAudioCommand}"
+                        ToolTip="Actualizar dispositivos de audio y brillo"
+                        Visibility="{Binding ActiveSubSection, Converter={StaticResource EqualsToVis}, ConverterParameter=Controls}">
+                    <TextBlock Text="&#xE72C;"
+                               FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                               FontSize="11.5" />
+                </Button>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- SUB-VIEW 1: MONITOR (2x2 clean OLED grid — zero truncation!) -->
+        <UniformGrid Grid.Row="1"
+                     Columns="2"
+                     Rows="2"
+                     Visibility="{Binding ActiveSubSection, Converter={StaticResource EqualsToVis}, ConverterParameter=Monitor}">
+            <!-- Tile 1: CPU + 30s Sparkline -->
+            <Border Style="{StaticResource OledMetricTileStyle}" Margin="0,0,4,4">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0">
+                        <TextBlock DockPanel.Dock="Left"
+                                   Text="CPU"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   HorizontalAlignment="Right"
+                                   Text="{Binding CpuLabel}"
+                                   FontSize="17.5"
+                                   FontWeight="SemiBold"
+                                   Typography.NumeralAlignment="Tabular"
+                                   Foreground="{DynamicResource AccentInteractive}" />
+                    </DockPanel>
+
+                    <Viewbox Grid.Row="1" Stretch="Fill" Height="22" VerticalAlignment="Bottom" Margin="0,2,0,0">
+                        <Canvas Width="120" Height="28">
+                            <Polyline Points="{Binding CpuSparklinePoints}"
+                                      Stroke="{DynamicResource AccentInteractive}"
+                                      StrokeThickness="1.75"
+                                      StrokeLineJoin="Round" />
+                        </Canvas>
+                    </Viewbox>
+                </Grid>
+            </Border>
+
+            <!-- Tile 2: RAM (used / total / % + free) -->
+            <Border Style="{StaticResource OledMetricTileStyle}" Margin="4,0,0,4">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0">
+                        <TextBlock DockPanel.Dock="Left"
+                                   Text="RAM"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   HorizontalAlignment="Right"
+                                   Text="{Binding RamAvailableLabel}"
+                                   FontSize="11.5"
+                                   Typography.NumeralAlignment="Tabular"
+                                   Foreground="{DynamicResource TextTertiary}"
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,1,0,2">
+                        <TextBlock Text="{Binding RamUsedLabel}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Typography.NumeralAlignment="Tabular"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding RamDetailLabel}"
+                                   FontSize="11.5"
+                                   Typography.NumeralAlignment="Tabular"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <ProgressBar Grid.Row="2"
+                                 Style="{StaticResource RamBarStyle}"
+                                 Value="{Binding RamPercent, Mode=OneWay}" />
+                </Grid>
+            </Border>
+
+            <!-- Tile 3: GPU + Dedicated VRAM -->
+            <Border Style="{StaticResource OledMetricTileStyle}" Margin="0,4,4,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0">
+                        <TextBlock DockPanel.Dock="Left"
+                                   Text="GPU"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   HorizontalAlignment="Right"
+                                   Text="Motor activo"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextTertiary}" />
+                    </DockPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,1,0,0">
+                        <TextBlock Text="{Binding GpuLabel}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Typography.NumeralAlignment="Tabular"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock Text="{Binding GpuVramLabel}"
+                                   FontSize="12"
+                                   Typography.NumeralAlignment="Tabular"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Tile 4: Network Down/Up + Process Count -->
+            <Border Style="{StaticResource OledMetricTileStyle}" Margin="4,4,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0">
+                        <TextBlock DockPanel.Dock="Left"
+                                   Text="Red"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   HorizontalAlignment="Right"
+                                   FontSize="11.5"
+                                   Typography.NumeralAlignment="Tabular"
+                                   Foreground="{DynamicResource TextTertiary}">
+                            <Run Text="{Binding ProcessCountLabel, Mode=OneWay}" />
+                            <Run Text=" proc." />
+                        </TextBlock>
+                    </DockPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,1,0,0">
+                        <DockPanel Margin="0,0,0,1">
+                            <TextBlock DockPanel.Dock="Left"
+                                       Text="↓ Desc."
+                                       FontSize="12"
+                                       Foreground="{DynamicResource StateSuccess}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Right"
+                                       HorizontalAlignment="Right"
+                                       Text="{Binding NetworkDownLabel}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Typography.NumeralAlignment="Tabular"
+                                       Foreground="{DynamicResource TextPrimary}" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left"
+                                       Text="↑ Sub."
+                                       FontSize="12"
+                                       Foreground="{DynamicResource AccentInteractive}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Right"
+                                       HorizontalAlignment="Right"
+                                       Text="{Binding NetworkUpLabel}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Typography.NumeralAlignment="Tabular"
+                                       Foreground="{DynamicResource TextPrimary}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </UniformGrid>
+
+        <!-- SUB-VIEW 2: CONTROLES (Clean borderless 2-column OLED layout with subtle hairline divider) -->
+        <Grid Grid.Row="1"
+              Visibility="{Binding ActiveSubSection, Converter={StaticResource EqualsToVis}, ConverterParameter=Controls}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="54*" />
+                <ColumnDefinition Width="17" />
+                <ColumnDefinition Width="46*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: Brightness + Output Device + Per-App Audio Mixer -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Monitor Brightness Slider -->
+                <Grid Grid.Row="0" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="36" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <TextBlock Text="&#xE706;"
+                                   FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource StateWarning}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,6,0" />
+                        <TextBlock Text="Brillo"
+                                   FontSize="11.5"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Slider Grid.Column="1"
+                            Style="{StaticResource CompactSliderStyle}"
+                            Minimum="0"
+                            Maximum="100"
+                            Value="{Binding BrightnessPercent, Mode=TwoWay}"
+                            IsEnabled="{Binding IsBrightnessSupported}"
+                            AutomationProperties.Name="Brillo del monitor activo" />
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding BrightnessLabel}"
+                               FontSize="11"
+                               Typography.NumeralAlignment="Tabular"
+                               Foreground="{DynamicResource TextSecondary}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Dark-Styled Output Device Selector -->
+                <Grid Grid.Row="1"
+                      Margin="0,0,0,8"
+                      Visibility="{Binding HasOutputDevices, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="Salida"
+                               FontSize="11"
+                               Foreground="{DynamicResource TextSecondary}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0" />
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding AudioOutputDevices}"
+                              SelectedItem="{Binding SelectedOutputDevice, Mode=TwoWay}"
+                              DisplayMemberPath="Name"
+                              FontSize="11"
+                              AutomationProperties.Name="Dispositivo de salida de audio" />
+                </Grid>
+
+                <!-- Subtle Hairline Divider -->
+                <Border Grid.Row="2" Height="1" Background="#1CFFFFFF" Margin="0,0,0,8" />
+
+                <!-- Per-App Audio Mixer Header -->
+                <TextBlock Grid.Row="3"
+                           Text="Mezclador por app"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextSecondary}"
+                           Margin="0,0,0,6" />
+
+                <!-- Scrollable Per-App Audio Sessions -->
+                <ScrollViewer Grid.Row="4"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Visibility="{Binding HasAudioSessions, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding AudioSessions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:AppAudioSessionRowViewModel}">
+                                <Grid Margin="0,0,2,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="86" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding DisplayName}"
+                                               FontSize="11"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"
+                                               ToolTip="{Binding DisplayName}" />
+                                    <Button Grid.Column="1"
+                                            Style="{DynamicResource OpenNotchIconButtonStyle}"
+                                            Width="22"
+                                            Height="22"
+                                            Margin="2,0,4,0"
+                                            Command="{Binding ToggleMuteCommand}">
+                                        <TextBlock Text="{Binding MuteGlyph}"
+                                                   FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                                   FontSize="11" />
+                                    </Button>
+                                    <Slider Grid.Column="2"
+                                            Style="{StaticResource CompactSliderStyle}"
+                                            Minimum="0"
+                                            Maximum="100"
+                                            Value="{Binding VolumePercent, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding VolumeLabel}"
+                                               FontSize="10.5"
+                                               Typography.NumeralAlignment="Tabular"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock Grid.Row="4"
+                           Text="Sin apps reproduciendo audio."
+                           FontSize="11"
+                           Foreground="{DynamicResource TextTertiary}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center"
+                           Visibility="{Binding HasAudioSessions, Converter={StaticResource InvBoolToVis}}" />
+            </Grid>
+
+            <!-- Subtle Vertical Hairline Divider -->
+            <Border Grid.Column="1"
+                    Width="1"
+                    Background="#1CFFFFFF"
+                    HorizontalAlignment="Center"
+                    Margin="0,2" />
+
+            <!-- RIGHT: 2x2 Quick Action Pills + Compact Notifications -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="Accesos rápidos"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextSecondary}"
+                           Margin="0,0,0,6" />
+
+                <UniformGrid Grid.Row="1" Columns="2" Rows="2" Margin="0,0,0,8">
+                    <Button Command="{Binding ToggleAwakeCommand}" Margin="0,0,4,4">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource QuickActionTileStyle}">
+                                <Setter Property="Content" Value="Awake" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsAwakeActive}" Value="True">
+                                        <Setter Property="Background" Value="#2DF7C948" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource StateWarning}" />
+                                        <Setter Property="Content" Value="Awake · ON" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Command="{Binding ToggleMicMuteCommand}"
+                            Content="{Binding MicMuteButtonLabel}"
+                            Margin="4,0,0,4">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource QuickActionTileStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMicMuted}" Value="True">
+                                        <Setter Property="Background" Value="#2DFF6B6B" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource StateDanger}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Command="{Binding ToggleCaptureExclusionCommand}"
+                            Content="{Binding CaptureExclusionButtonLabel}"
+                            Margin="0,4,4,0">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource QuickActionTileStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCaptureExcluded}" Value="True">
+                                        <Setter Property="Background" Value="#2D60CDFF" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentInteractive}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Style="{StaticResource QuickActionTileStyle}"
+                            Margin="4,4,0,0"
+                            Content="Smart OCR"
+                            Command="{Binding TriggerSmartOcrCommand}" />
+                </UniformGrid>
+
+                <!-- Subtle Hairline Divider -->
+                <Border Grid.Row="2" Height="1" Background="#1CFFFFFF" Margin="0,0,0,8" />
+
+                <!-- Notifications Header -->
+                <DockPanel Grid.Row="3" Margin="0,0,0,4">
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="Notificaciones"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"
+                               VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right"
+                            HorizontalAlignment="Right"
+                            Style="{DynamicResource OpenNotchPillButtonStyle}"
+                            Content="Limpiar"
+                            FontSize="10"
+                            Padding="7,1"
+                            MinHeight="20"
+                            Command="{Binding ClearNotificationsCommand}"
+                            Visibility="{Binding HasNotifications, Converter={StaticResource BoolToVis}}" />
+                </DockPanel>
+
+                <!-- Notifications List / Status -->
+                <ScrollViewer Grid.Row="4"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Visibility="{Binding HasNotifications, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding RecentNotifications}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,4"
+                                        Padding="8,5"
+                                        CornerRadius="7"
+                                        Background="#0DFFFFFF">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding AppDisplayName}"
+                                                   FontSize="9.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentInteractive}" />
+                                        <TextBlock Text="{Binding Title}"
+                                                   FontSize="11"
+                                                   FontWeight="Medium"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Body}"
+                                                   FontSize="10"
+                                                   Foreground="{DynamicResource TextSecondary}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock Grid.Row="4"
+                           Text="{Binding NotificationStatusMessage}"
+                           FontSize="10.5"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextTertiary}"
+                           VerticalAlignment="Top"
+                           Visibility="{Binding HasNotifications, Converter={StaticResource InvBoolToVis}}" />
+            </Grid>
+        </Grid>
+
+        <!-- Status Toast -->
+        <Border Grid.Row="2"
+                Margin="0,6,0,0"
+                Padding="10,3"
+                CornerRadius="8"
+                Background="#2260CDFF"
+                HorizontalAlignment="Center"
+                Visibility="{Binding StatusToast, Converter={StaticResource NotEmptyToVis}}">
+            <TextBlock Text="{Binding StatusToast}"
+                       FontSize="11"
+                       Foreground="{DynamicResource AccentInteractive}" />
+        </Border>
+    </Grid>
+</UserControl>

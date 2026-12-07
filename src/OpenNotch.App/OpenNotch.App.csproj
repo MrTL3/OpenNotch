@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.22621.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <TieredPGO>false</TieredPGO>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
+    <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>
+    <AssemblyName>OpenNotch</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="9" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OpenNotch.PluginSdk\OpenNotch.PluginSdk.csproj" />
+    <ProjectReference Include="..\OpenNotch.Core\OpenNotch.Core.csproj" />
+    <ProjectReference Include="..\OpenNotch.Infrastructure\OpenNotch.Infrastructure.csproj" />
+    <ProjectReference Include="..\OpenNotch.Windows\OpenNotch.Windows.csproj" />
+    <ProjectReference Include="..\OpenNotch.Media\OpenNotch.Media.csproj" />
+    <ProjectReference Include="..\OpenNotch.FileShelf\OpenNotch.FileShelf.csproj" />
+    <ProjectReference Include="..\OpenNotch.Productivity\OpenNotch.Productivity.csproj" />
+    <ProjectReference Include="..\OpenNotch.Plugins\OpenNotch.Plugins.csproj" />
+    <ProjectReference Include="..\OpenNotch.UI\OpenNotch.UI.csproj" />
+    <ProjectReference Include="..\OpenNotch.Notch\OpenNotch.Notch.csproj" />
+    <ProjectReference Include="..\OpenNotch.Widgets\OpenNotch.Widgets.csproj" />
+    <ProjectReference Include="..\OpenNotch.Settings\OpenNotch.Settings.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+</Project>

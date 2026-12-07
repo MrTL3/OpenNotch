@@ -1,0 +1,677 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<UserControl x:Class="OpenNotch.Widgets.UtilitiesAiPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:OpenNotch.Widgets"
+             FontFamily="{DynamicResource OpenNotchFontFamily}"
+             Foreground="{DynamicResource TextPrimary}"
+             SnapsToDevicePixels="True">
+    <UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <local:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+        <local:NotNullOrEmptyToVisibilityConverter x:Key="NotEmptyToVis" />
+        <local:EqualsToVisibilityConverter x:Key="EqualsToVis" />
+        <local:EqualsToBoolConverter x:Key="EqualsToBool" />
+
+        <Style x:Key="UtilSegmentButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="11,3" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Pill"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="Background" Value="#18FFFFFF" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="UtilTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentInteractive}" />
+            <Setter Property="BorderBrush" Value="#1CFFFFFF" />
+            <Setter Property="BorderThickness" Value="0.75" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="BoxBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="2,0"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="{DynamicResource AccentInteractive}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="2,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- TOP SUB-SELECTOR: Calculadora & OCR | Clima | IA -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+            <Border DockPanel.Dock="Left"
+                    Background="#10FFFFFF"
+                    BorderBrush="#1CFFFFFF"
+                    BorderThickness="0.75"
+                    CornerRadius="9"
+                    Padding="3"
+                    HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Calculadora &amp; OCR"
+                            Command="{Binding SelectUtilitiesSectionCommand}"
+                            CommandParameter="MathOcr">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource UtilSegmentButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveUtilitiesSection, Converter={StaticResource EqualsToBool}, ConverterParameter=MathOcr}" Value="True">
+                                        <Setter Property="Background" Value="#2960CDFF" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Content="Clima"
+                            Command="{Binding SelectUtilitiesSectionCommand}"
+                            CommandParameter="Weather">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource UtilSegmentButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveUtilitiesSection, Converter={StaticResource EqualsToBool}, ConverterParameter=Weather}" Value="True">
+                                        <Setter Property="Background" Value="#2960CDFF" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Content="IA"
+                            Command="{Binding SelectUtilitiesSectionCommand}"
+                            CommandParameter="Ai">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource UtilSegmentButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveUtilitiesSection, Converter={StaticResource EqualsToBool}, ConverterParameter=Ai}" Value="True">
+                                        <Setter Property="Background" Value="#2960CDFF" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Subtle right status pill -->
+            <Border DockPanel.Dock="Right"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Padding="8,3"
+                    CornerRadius="7"
+                    Background="#0FFFFFFF"
+                    Visibility="{Binding HasWeather, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding WeatherTempLabel}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Typography.NumeralAlignment="Tabular"
+                           Foreground="{DynamicResource AccentInteractive}" />
+            </Border>
+        </DockPanel>
+
+        <!-- SUB-VIEW 1: CALCULADORA & SMART OCR -->
+        <Grid Grid.Row="1"
+              Visibility="{Binding ActiveUtilitiesSection, Converter={StaticResource EqualsToVis}, ConverterParameter=MathOcr}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="50*" />
+                <ColumnDefinition Width="17" />
+                <ColumnDefinition Width="50*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: Quick Math & Unit/Currency Converter -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="Quick Math &amp; Conversor"
+                           FontSize="11.5"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextSecondary}"
+                           Margin="0,0,0,6" />
+
+                <Grid Grid.Row="1" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0">
+                        <TextBox Style="{StaticResource UtilTextBoxStyle}"
+                                 Height="30"
+                                 VerticalContentAlignment="Center"
+                                 Text="{Binding MathExpression, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Ej: (25 * 4) + 12, 10 km to mi, 50 USD to EUR" />
+                        <TextBlock Text="Ej: (25*4)+12 · 10 km to mi"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextTertiary}"
+                                   Margin="10,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding MathExpression, Converter={StaticResource NotEmptyToVis}, ConverterParameter=Invert}" />
+                    </Grid>
+                    <Button Grid.Column="1"
+                            Margin="6,0,0,0"
+                            Style="{DynamicResource OpenNotchPillButtonStyle}"
+                            Content="Convertir"
+                            FontSize="10.5"
+                            Padding="9,3"
+                            MinHeight="30"
+                            Background="#2960CDFF"
+                            Command="{Binding ConvertCurrencyCommand}"
+                            Visibility="{Binding CanConvertCurrency, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+
+                <!-- Result Display -->
+                <Border Grid.Row="2"
+                        Background="#0BFFFFFF"
+                        BorderBrush="#1CFFFFFF"
+                        BorderThickness="0.75"
+                        CornerRadius="10"
+                        Padding="10,8">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <Grid>
+                            <StackPanel VerticalAlignment="Top"
+                                        Visibility="{Binding MathResult, Converter={StaticResource NotEmptyToVis}}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right"
+                                            Style="{DynamicResource OpenNotchPillButtonStyle}"
+                                            Content="Copiar"
+                                            FontSize="10.5"
+                                            Padding="8,2"
+                                            MinHeight="23"
+                                            VerticalAlignment="Center"
+                                            Command="{Binding CopyMathResultCommand}" />
+                                    <TextBlock Text="{Binding MathResult}"
+                                               FontSize="20"
+                                               FontWeight="Bold"
+                                               Typography.NumeralAlignment="Tabular"
+                                               Foreground="{DynamicResource AccentInteractive}"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding MathExplanation}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0"
+                                           Visibility="{Binding MathExplanation, Converter={StaticResource NotEmptyToVis}}" />
+                            </StackPanel>
+
+                            <StackPanel VerticalAlignment="Top"
+                                        Visibility="{Binding MathResult, Converter={StaticResource NotEmptyToVis}, ConverterParameter=Invert}">
+                                <TextBlock Text="Cálculo instantáneo 100% offline"
+                                           FontSize="11.5"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="Soporta fórmulas, sqrt(), °C↔°F, km↔mi, kg↔lb y divisas opt-in."
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource TextTertiary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0" />
+                                <TextBlock Text="{Binding MathExplanation}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource StateWarning}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0"
+                                           Visibility="{Binding MathExplanation, Converter={StaticResource NotEmptyToVis}}" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- Subtle Hairline Vertical Divider -->
+            <Border Grid.Column="1"
+                    Width="1"
+                    Background="#1CFFFFFF"
+                    HorizontalAlignment="Center"
+                    Margin="0,2" />
+
+            <!-- RIGHT: Smart OCR Offline -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="Smart OCR local"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"
+                               VerticalAlignment="Center" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{DynamicResource OpenNotchPillButtonStyle}"
+                                Content="Capturar"
+                                FontSize="10.5"
+                                Padding="10,2"
+                                MinHeight="24"
+                                Background="#2960CDFF"
+                                Command="{Binding RunSmartOcrCommand}" />
+                        <Button Margin="5,0,0,0"
+                                Style="{DynamicResource OpenNotchPillButtonStyle}"
+                                Content="Copiar"
+                                FontSize="10.5"
+                                Padding="8,2"
+                                MinHeight="24"
+                                Command="{Binding CopyOcrResultCommand}"
+                                Visibility="{Binding OcrResultText, Converter={StaticResource NotEmptyToVis}}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Grid.Row="1"
+                           Text="{Binding OcrStatusMessage}"
+                           FontSize="10.5"
+                           Foreground="{DynamicResource TextTertiary}"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="0,0,0,8" />
+
+                <Border Grid.Row="2"
+                        Background="#0BFFFFFF"
+                        BorderBrush="#1CFFFFFF"
+                        BorderThickness="0.75"
+                        CornerRadius="10"
+                        Padding="10,8">
+                    <Grid>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Visibility="{Binding OcrResultText, Converter={StaticResource NotEmptyToVis}}">
+                            <TextBlock Text="{Binding OcrResultText}"
+                                       FontSize="11.5"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextPrimary}" />
+                        </ScrollViewer>
+
+                        <TextBlock Text="Pulsa «Capturar» para extraer texto de la pantalla con Windows OCR (0 datos enviados)."
+                                   FontSize="10.5"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Left"
+                                   Foreground="{DynamicResource TextTertiary}"
+                                   VerticalAlignment="Top"
+                                   HorizontalAlignment="Stretch"
+                                   Visibility="{Binding OcrResultText, Converter={StaticResource NotEmptyToVis}, ConverterParameter=Invert}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- SUB-VIEW 2: CLIMA (+ Optional Prayer Times) -->
+        <Grid Grid.Row="1"
+              Visibility="{Binding ActiveUtilitiesSection, Converter={StaticResource EqualsToVis}, ConverterParameter=Weather}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Main Weather Surface -->
+            <Border Grid.Column="0"
+                    Background="{Binding WeatherSkyBackgroundBrush}"
+                    BorderBrush="{Binding WeatherSkyBorderBrush}"
+                    BorderThickness="0.9"
+                    CornerRadius="10"
+                    Padding="16,12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="Clima"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0" />
+                        <Grid Grid.Column="1" Margin="0,0,6,0">
+                            <TextBox x:Name="WeatherCityTextBox"
+                                     Style="{StaticResource UtilTextBoxStyle}"
+                                     Height="26"
+                                     Padding="8,2"
+                                     FontSize="12"
+                                     VerticalContentAlignment="Center"
+                                     Text="{Binding WeatherCityInput, UpdateSourceTrigger=PropertyChanged}"
+                                     KeyDown="WeatherCityTextBox_KeyDown"
+                                     ToolTip="Escribe tu ciudad (ej: Madrid) y pulsa Enter" />
+                            <TextBlock Text="Ciudad (ej: Madrid)..."
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextTertiary}"
+                                       Margin="10,0,0,0"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False"
+                                       Visibility="{Binding WeatherCityInput, Converter={StaticResource NotEmptyToVis}, ConverterParameter=Invert}" />
+                        </Grid>
+                        <Button Grid.Column="2"
+                                Style="{DynamicResource OpenNotchPillButtonStyle}"
+                                Content="Buscar"
+                                Padding="10,3"
+                                MinHeight="26"
+                                FontSize="11.5"
+                                Background="#2960CDFF"
+                                Margin="0,0,5,0"
+                                Command="{Binding ApplyWeatherCityCommand}" />
+                        <Button Grid.Column="3"
+                                Style="{DynamicResource OpenNotchIconButtonStyle}"
+                                Width="26"
+                                Height="26"
+                                Command="{Binding RefreshWeatherCommand}"
+                                ToolTip="Actualizar clima">
+                            <TextBlock Text="&#xE72C;"
+                                       FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                       FontSize="11.5"
+                                       VerticalAlignment="Center" />
+                        </Button>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding HasWeather, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <TextBlock Text="{Binding WeatherTempLabel}"
+                                       FontSize="38"
+                                       FontWeight="Bold"
+                                       Typography.NumeralAlignment="Tabular"
+                                       Foreground="{DynamicResource AccentInteractive}"
+                                       Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding Weather.LocationLabel}"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimary}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding WeatherDetailsLabel}"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding HasWeather, Converter={StaticResource InvBoolToVis}}">
+                        <TextBlock Text="&#xE753;"
+                                   FontFamily="{DynamicResource OpenNotchIconFontFamily}"
+                                   FontSize="24"
+                                   Foreground="{DynamicResource TextTertiary}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding WeatherStatusMessage}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   MaxWidth="360" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="2"
+                               Text="{Binding WeatherAttribution}"
+                               FontSize="10"
+                               Foreground="{DynamicResource TextTertiary}"
+                               Visibility="{Binding HasWeather, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+            </Border>
+
+            <!-- Optional Local Prayer Times Column -->
+            <Border Grid.Column="1"
+                    Width="210"
+                    Margin="10,0,0,0"
+                    Background="#0BFFFFFF"
+                    BorderBrush="#1CFFFFFF"
+                    BorderThickness="0.75"
+                    CornerRadius="10"
+                    Padding="12,10"
+                    Visibility="{Binding IsPrayerEnabled, Converter={StaticResource BoolToVis}}">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Horarios de Oración"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}" />
+                    <TextBlock Text="{Binding PrayerNextLabel}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Typography.NumeralAlignment="Tabular"
+                               Foreground="{DynamicResource AccentInteractive}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,6" />
+                    <TextBlock Text="{Binding PrayerScheduleSummary}"
+                               FontSize="11"
+                               Typography.NumeralAlignment="Tabular"
+                               Foreground="{DynamicResource TextSecondary}"
+                               TextWrapping="Wrap"
+                               LineHeight="17" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- SUB-VIEW 3: IA & TRADUCCIÓN (Explicit opt-in send only) -->
+        <Grid Grid.Row="1"
+              Visibility="{Binding ActiveUtilitiesSection, Converter={StaticResource EqualsToVis}, ConverterParameter=Ai}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- AI Privacy Banner + Remote BYOK Toggle -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                <CheckBox DockPanel.Dock="Right"
+                          HorizontalAlignment="Right"
+                          Content="BYOK remoto"
+                          FontSize="10.5"
+                          Foreground="{DynamicResource TextSecondary}"
+                          IsChecked="{Binding UseRemoteByok, Mode=TwoWay}"
+                          IsEnabled="{Binding CanUseRemoteByok}"
+                          Margin="8,0,0,0"
+                          VerticalAlignment="Center" />
+                <Border Padding="8,4"
+                        CornerRadius="7"
+                        Background="#14F7C948">
+                    <TextBlock Text="{Binding AiModeNotice}"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource StateWarning}"
+                               TextTrimming="CharacterEllipsis" />
+                </Border>
+            </DockPanel>
+
+            <!-- 2-column Prompt (left) + Response (right) -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="48*" />
+                    <ColumnDefinition Width="17" />
+                    <ColumnDefinition Width="52*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Prompt + Action Controls -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <TextBox Style="{StaticResource UtilTextBoxStyle}"
+                                 Text="{Binding AiPrompt, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Padding="8,6"
+                                 VerticalContentAlignment="Top"
+                                 ToolTip="Escribe tu consulta o texto a traducir (nunca se envía automáticamente)" />
+                        <TextBlock Text="Escribe tu pregunta o texto a traducir..."
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextTertiary}"
+                                   Margin="11,7,0,0"
+                                   VerticalAlignment="Top"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding AiPrompt, Converter={StaticResource NotEmptyToVis}, ConverterParameter=Invert}" />
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,7,0,0">
+                        <Button Style="{DynamicResource OpenNotchPillButtonStyle}"
+                                Content="Preguntar"
+                                FontSize="11"
+                                Padding="10,3"
+                                MinHeight="26"
+                                Background="#2960CDFF"
+                                Margin="0,0,6,0"
+                                Command="{Binding AskAiCommand}" />
+                        <ComboBox Width="56"
+                                  Height="26"
+                                  ItemsSource="{Binding TranslationLanguages}"
+                                  SelectedItem="{Binding AiTargetLanguage, Mode=TwoWay}"
+                                  Margin="0,0,6,0"
+                                  FontSize="11" />
+                        <Button Style="{DynamicResource OpenNotchPillButtonStyle}"
+                                Content="Traducir"
+                                FontSize="11"
+                                Padding="10,3"
+                                MinHeight="26"
+                                Command="{Binding TranslateAiCommand}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Subtle Hairline Vertical Divider -->
+                <Border Grid.Column="1"
+                        Width="1"
+                        Background="#1CFFFFFF"
+                        HorizontalAlignment="Center"
+                        Margin="0,2" />
+
+                <!-- Right: Response Panel -->
+                <Border Grid.Column="2"
+                        Background="#0BFFFFFF"
+                        BorderBrush="#1CFFFFFF"
+                        BorderThickness="0.75"
+                        CornerRadius="10"
+                        Padding="10,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,5">
+                            <TextBlock DockPanel.Dock="Left"
+                                       Text="Respuesta"
+                                       FontSize="10.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       VerticalAlignment="Center" />
+                            <Button DockPanel.Dock="Right"
+                                    HorizontalAlignment="Right"
+                                    Style="{DynamicResource OpenNotchPillButtonStyle}"
+                                    Content="Copiar"
+                                    FontSize="10"
+                                    Padding="7,1"
+                                    MinHeight="20"
+                                    Command="{Binding CopyAiResponseCommand}"
+                                    Visibility="{Binding AiResponse, Converter={StaticResource NotEmptyToVis}}" />
+                        </DockPanel>
+
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="{Binding AiError}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource StateDanger}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,4"
+                                       Visibility="{Binding AiError, Converter={StaticResource NotEmptyToVis}}" />
+                            <ScrollViewer MaxHeight="116"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          Visibility="{Binding AiResponse, Converter={StaticResource NotEmptyToVis}}">
+                                <TextBlock Text="{Binding AiResponse}"
+                                           FontSize="11.5"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                            </ScrollViewer>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1"
+                                   Text="Envío estrictamente manual: nada sale del equipo hasta pulsar un botón."
+                                   FontSize="11"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   Foreground="{DynamicResource TextTertiary}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Visibility="{Binding AiResponse, Converter={StaticResource NotEmptyToVis}, ConverterParameter=Invert}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Toast Footer -->
+        <Border Grid.Row="2"
+                Margin="0,6,0,0"
+                Padding="10,3"
+                CornerRadius="8"
+                Background="#2260CDFF"
+                HorizontalAlignment="Center"
+                Visibility="{Binding StatusToast, Converter={StaticResource NotEmptyToVis}}">
+            <TextBlock Text="{Binding StatusToast}"
+                       FontSize="11"
+                       Foreground="{DynamicResource AccentInteractive}" />
+        </Border>
+    </Grid>
+</UserControl>

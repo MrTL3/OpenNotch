@@ -1,0 +1,647 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<Window x:Class="OpenNotch.Notch.NotchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:OpenNotch.Notch"
+        Title="Open Notch"
+        AllowsTransparency="True"
+        WindowStyle="None"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowActivated="False"
+        AllowDrop="True"
+        Focusable="False"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        AutomationProperties.Name="Open Notch Dynamic Surface">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/OpenNotch.UI;component/Themes/OpenNotchResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Context Menu Style (uses implicit dark OLED ContextMenu/MenuItem/Separator styles) -->
+            <ContextMenu x:Key="NotchContextMenu">
+                <MenuItem Header="Fijar panel" Click="OnContextPinClick" />
+                <Separator />
+                <MenuItem Header="Estilo de anclaje">
+                    <MenuItem Header="Docked Notch (Borde superior)" Click="OnContextDockedClick" />
+                    <MenuItem Header="Floating Pill (Cápsula flotante)" Click="OnContextFloatingClick" />
+                    <MenuItem Header="Barra superior mínima (Solo línea fina)" Click="OnContextMinimalClick" />
+                </MenuItem>
+                <MenuItem Header="Ocultar 30 min" Click="OnContextHide30MinClick" />
+                <Separator />
+                <MenuItem Header="Configuración..." Click="OnContextSettingsClick" />
+                <MenuItem Header="Salir de Open Notch" Click="OnContextExitClick" />
+            </ContextMenu>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Root transparent canvas; transparent pixels are natively click-through in WPF layered windows -->
+    <Grid x:Name="RootCanvas"
+          Background="Transparent"
+          ClipToBounds="False">
+
+        <!-- 1. Pre-baked dual-layer shadow (Zero live DropShadowEffect / UpdateLayeredWindow shader cost) -->
+        <local:PreBakedShadowVisual x:Name="ShadowVisual"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch" />
+
+        <!-- 2. Parametric Vector Notch Body (receives mouse & drag events strictly inside the silhouette) -->
+        <Path x:Name="NotchBodyPath"
+              Fill="{DynamicResource NotchOledSurfaceBrush}"
+              IsHitTestVisible="True"
+              MouseEnter="OnNotchMouseEnter"
+              MouseLeave="OnNotchMouseLeave"
+              MouseMove="OnNotchMouseMove"
+              MouseLeftButtonDown="OnNotchLeftButtonDown"
+              MouseDown="OnNotchMouseDown"
+              MouseRightButtonUp="OnNotchRightButtonUp" />
+
+        <!-- 2b. Optional Dynamic Accent radial tint overlay -->
+        <Path x:Name="DynamicTintPath"
+              IsHitTestVisible="False"
+              Opacity="0" />
+
+        <!-- 3. Specular Hairline Border (1 physical pixel) -->
+        <Path x:Name="SpecularBorderPath"
+              Fill="Transparent"
+              IsHitTestVisible="False"
+              StrokeThickness="1"
+              StrokeLineJoin="Round" />
+
+        <!-- 3b. Light-mode outer hairline edge -->
+        <Path x:Name="LightOuterBorderPath"
+              Fill="Transparent"
+              IsHitTestVisible="False"
+              Visibility="Collapsed"
+              StrokeThickness="1"
+              StrokeLineJoin="Round" />
+
+        <!-- 4. Configurable Perimeter / Bottom Status Ring -->
+        <Path x:Name="StatusRingPath"
+              Fill="Transparent"
+              Stroke="{DynamicResource AccentInteractive}"
+              StrokeThickness="1.5"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              IsHitTestVisible="False"
+              Opacity="0" />
+
+        <!-- 5. Clipped Interactive Content Surface aligned to the live spring geometry -->
+        <Grid x:Name="NotchContentClipHost"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Top"
+              Background="Transparent"
+              MouseEnter="OnNotchMouseEnter"
+              MouseLeave="OnNotchMouseLeave"
+              MouseMove="OnNotchMouseMove"
+              PreviewMouseLeftButtonDown="OnNotchPreviewMouseLeftButtonDown"
+              MouseLeftButtonDown="OnNotchLeftButtonDown"
+              MouseDown="OnNotchMouseDown"
+              MouseRightButtonUp="OnNotchRightButtonUp">
+
+            <!-- A. IdleDocked View -->
+            <Grid x:Name="IdleDockedView"
+                  Visibility="Visible"
+                  Margin="8,0">
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <!-- Static accent dot (shown when Lumen mascot is disabled) -->
+                    <Ellipse x:Name="IdleStatusDot"
+                             Width="5"
+                             Height="5"
+                             Fill="{DynamicResource AccentInteractive}"
+                             Opacity="0.65"
+                             Margin="0,0,6,0"
+                             VerticalAlignment="Center" />
+                    <!-- Live Mini-Lumen companion right inside the idle notch when enabled! -->
+                    <Canvas x:Name="IdleLumenCanvas"
+                            Width="15"
+                            Height="15"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform x:Name="IdleLumenBounceTransform" Y="0" />
+                        </Canvas.RenderTransform>
+                        <Ellipse Width="14" Height="14" Canvas.Left="0.5" Canvas.Top="0.5" Fill="#2E60CDFF" />
+                        <Ellipse x:Name="IdleLumenOrb" Width="10.5" Height="10.5" Canvas.Left="2.25" Canvas.Top="2.25" Fill="{DynamicResource AccentInteractive}" />
+                        <Ellipse Width="3.5" Height="1.6" Canvas.Left="4.5" Canvas.Top="3.4" Fill="#55FFFFFF" />
+                        <Ellipse x:Name="IdleLumenLeftEye" Width="1.6" Height="2.2" Canvas.Left="4.9" Canvas.Top="5.9" Fill="#FF0A0A0C" />
+                        <Ellipse x:Name="IdleLumenRightEye" Width="1.6" Height="2.2" Canvas.Left="8.5" Canvas.Top="5.9" Fill="#FF0A0A0C" />
+                    </Canvas>
+                    <TextBlock x:Name="IdleClockText"
+                               Style="{StaticResource OpenNotchMicroCaptionStyle}"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource TextSecondary}"
+                               Typography.NumeralAlignment="Tabular"
+                               VerticalAlignment="Center"
+                               Text="00:00" />
+                    <TextBlock x:Name="IdleWeatherText"
+                               Style="{StaticResource OpenNotchMicroCaptionStyle}"
+                               FontSize="12"
+                               Foreground="{DynamicResource AccentInteractive}"
+                               Typography.NumeralAlignment="Tabular"
+                               Margin="6,0,0,0"
+                               VerticalAlignment="Center"
+                               Visibility="Collapsed"
+                               Text="" />
+                    <Border x:Name="MinimalHandlePill"
+                            Width="52"
+                            Height="3"
+                            CornerRadius="1.5"
+                            Background="#88FFFFFF"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <!-- B. IdleActiveCompact View (LeftPill + RightPill projected via IWidgetViewRegistry) -->
+            <Grid x:Name="IdleActiveCompactView"
+                  Visibility="Collapsed"
+                  Margin="10,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ContentControl x:Name="LeftPillHost"
+                                Grid.Column="0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Focusable="False" />
+
+                <ContentControl x:Name="RightPillHost"
+                                Grid.Column="2"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Focusable="False" />
+            </Grid>
+
+            <!-- C. HudOverlay View (Strict 3-zone HudBanner: Icon + Label/Bar + Tabular Value) -->
+            <Grid x:Name="HudOverlayView"
+                  Visibility="Collapsed"
+                  AutomationProperties.LiveSetting="Polite">
+                <Grid.LayoutTransform>
+                    <ScaleTransform x:Name="HudContentScaleTransform" ScaleX="1" ScaleY="1" />
+                </Grid.LayoutTransform>
+                <Grid Margin="14,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="26" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="HudIconGlyph"
+                           Grid.Column="0"
+                           Style="{StaticResource OpenNotchIconGlyphStyle}"
+                           FontSize="18"
+                           Foreground="{DynamicResource AccentInteractive}"
+                           Text="&#xE767;" />
+
+                <StackPanel Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Margin="6,0,10,0">
+                    <TextBlock x:Name="HudTitleText"
+                               Style="{StaticResource OpenNotchMicroCaptionStyle}"
+                               Foreground="{DynamicResource TextPrimary}"
+                               FontSize="11.5"
+                               Text="Volumen" />
+                    <TextBlock x:Name="HudSubtitleText"
+                               Style="{StaticResource OpenNotchMicroCaptionStyle}"
+                               Foreground="{DynamicResource TextSecondary}"
+                               FontSize="10.5"
+                               Visibility="Collapsed" />
+                    <Grid x:Name="HudProgressTrack"
+                          Height="6"
+                          Margin="0,4,0,0"
+                          SizeChanged="OnHudProgressTrackSizeChanged">
+                        <Border Background="#29FFFFFF"
+                                CornerRadius="3" />
+                        <Border x:Name="HudProgressFill"
+                                HorizontalAlignment="Left"
+                                Width="0"
+                                Background="{DynamicResource AccentInteractive}"
+                                CornerRadius="3" />
+                    </Grid>
+                </StackPanel>
+
+                <TextBlock x:Name="HudValueText"
+                           Grid.Column="2"
+                           Style="{StaticResource OpenNotchBodyStyle}"
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           Typography.NumeralAlignment="Tabular"
+                           MinWidth="34"
+                           TextAlignment="Right"
+                           VerticalAlignment="Center"
+                           Text="50%" />
+                </Grid>
+            </Grid>
+
+            <!-- D. HoverPreview View (Compact interactive media controls or quick summary) -->
+            <Grid x:Name="HoverPreviewView"
+                  Visibility="Collapsed">
+                <Grid.LayoutTransform>
+                    <ScaleTransform x:Name="HoverContentScaleTransform" ScaleX="1" ScaleY="1" />
+                </Grid.LayoutTransform>
+                <Grid Margin="12,8">
+                <ContentControl x:Name="HoverPreviewHost"
+                                VerticalAlignment="Stretch"
+                                HorizontalAlignment="Stretch"
+                                Focusable="False">
+                    <ContentControl.RenderTransform>
+                        <TranslateTransform x:Name="HoverPreviewSlideTransform" Y="0" />
+                    </ContentControl.RenderTransform>
+                </ContentControl>
+                </Grid>
+            </Grid>
+
+            <!-- E. DragDropTarget View (0ms immediate expansion, #01000000 drop receptor) -->
+            <Grid x:Name="DragDropTargetView"
+                  Visibility="Collapsed"
+                  Background="#01000000">
+                <Grid.LayoutTransform>
+                    <ScaleTransform x:Name="DragDropContentScaleTransform" ScaleX="1" ScaleY="1" />
+                </Grid.LayoutTransform>
+                <Grid Margin="12,10">
+                <Rectangle x:Name="DragDropDashedRect"
+                           RadiusX="14"
+                           RadiusY="14"
+                           Stroke="{DynamicResource AccentInteractive}"
+                           StrokeThickness="1.5"
+                           StrokeDashArray="4 3"
+                           Fill="#1460CDFF"
+                           IsHitTestVisible="False" />
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False">
+                    <TextBlock Style="{StaticResource OpenNotchIconGlyphStyle}"
+                               FontSize="24"
+                               Foreground="{DynamicResource AccentInteractive}"
+                               Text="&#xE896;"
+                               Margin="0,0,0,6" />
+                    <TextBlock x:Name="DragDropTitleText"
+                               Style="{StaticResource OpenNotchBodyLargeStrongStyle}"
+                               FontSize="14"
+                               HorizontalAlignment="Center"
+                               Text="Soltar archivos en File Shelf" />
+                    <TextBlock x:Name="DragDropSubtitleText"
+                               Style="{StaticResource OpenNotchCaptionStyle}"
+                               HorizontalAlignment="Center"
+                               Margin="0,2,0,0"
+                               Text="Arrastra aquí para guardarlos a mano" />
+                </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- F. ExpandedPanel / PinnedExpanded View (Clean OLED Carousel + Bottom Dock) -->
+            <Grid x:Name="ExpandedPanelView"
+                  Visibility="Collapsed">
+                <Grid.LayoutTransform>
+                    <ScaleTransform x:Name="ExpandedContentScaleTransform" ScaleX="1" ScaleY="1" />
+                </Grid.LayoutTransform>
+                <Grid Margin="6,4,6,4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="26" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="24" />
+                </Grid.RowDefinitions>
+
+                <!-- Minimal Top Header: Page Title + Date/Time + Live Weather Pill + Lumen/Pin/Settings -->
+                <Grid x:Name="ExpandedHeaderBar"
+                      Grid.Row="0"
+                      Margin="6,0,4,0"
+                      Background="Transparent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="ActivePageTitleText"
+                               Grid.Column="0"
+                               Text="Media"
+                               FontFamily="{StaticResource OpenNotchFontFamily}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}"
+                               VerticalAlignment="Center" />
+
+                    <!-- Center Date, Live Clock & Optional Live Weather Badge -->
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <TextBlock x:Name="HeaderDateClockText"
+                                   Text="Lun 7 Dic · 15:37"
+                                   FontFamily="{StaticResource OpenNotchFontFamily}"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   Typography.NumeralAlignment="Tabular"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="HeaderWeatherButton"
+                                Visibility="Collapsed"
+                                Margin="8,0,0,0"
+                                Style="{StaticResource OpenNotchPillButtonStyle}"
+                                Padding="7,1"
+                                MinHeight="22"
+                                Background="#1860CDFF"
+                                Click="OnHeaderWeatherClick"
+                                VerticalAlignment="Center">
+                            <TextBlock x:Name="HeaderWeatherText"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Typography.NumeralAlignment="Tabular"
+                                       Foreground="{DynamicResource AccentInteractive}"
+                                       Text="" />
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Right Header Controls: Optional Lumen + Pin + Settings -->
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+
+                        <!-- Interactive Virtual Pet "Lumen" (Left-click: pet! Right-click: care & quick actions) -->
+                        <Border x:Name="LumenMascotButton"
+                                Width="28"
+                                Height="28"
+                                Margin="0,0,4,0"
+                                CornerRadius="14"
+                                Background="Transparent"
+                                Cursor="Hand"
+                                Visibility="Collapsed"
+                                ToolTip="Lumen ✨ · Clic izq: acariciar · Clic der: cuidar y acciones"
+                                MouseLeftButtonUp="OnLumenMascotPetClick"
+                                MouseRightButtonUp="OnLumenMascotMenuClick">
+                            <Canvas x:Name="LumenMascotCanvas"
+                                    Width="22"
+                                    Height="22"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                                <Canvas.RenderTransform>
+                                    <TranslateTransform x:Name="LumenBounceTransform" Y="0" />
+                                </Canvas.RenderTransform>
+                                <Ellipse x:Name="LumenHalo"
+                                         Width="20"
+                                         Height="20"
+                                         Canvas.Left="1"
+                                         Canvas.Top="1"
+                                         Fill="#2A60CDFF" />
+                                <Ellipse x:Name="LumenOrb"
+                                         Width="14"
+                                         Height="14"
+                                         Canvas.Left="4"
+                                         Canvas.Top="4"
+                                         Fill="{DynamicResource AccentInteractive}" />
+                                <!-- Glossy top highlight -->
+                                <Ellipse Width="5"
+                                         Height="2.5"
+                                         Canvas.Left="7"
+                                         Canvas.Top="5.5"
+                                         Fill="#55FFFFFF" />
+                                <!-- Blush cheeks (visible when petted or happy!) -->
+                                <Ellipse x:Name="LumenLeftCheek"
+                                         Width="2.8"
+                                         Height="1.6"
+                                         Canvas.Left="5.5"
+                                         Canvas.Top="11.4"
+                                         Fill="#FFFF8FAB"
+                                         Opacity="0" />
+                                <Ellipse x:Name="LumenRightCheek"
+                                         Width="2.8"
+                                         Height="1.6"
+                                         Canvas.Left="13.7"
+                                         Canvas.Top="11.4"
+                                         Fill="#FFFF8FAB"
+                                         Opacity="0" />
+                                <Ellipse x:Name="LumenLeftEye"
+                                         Width="2.2"
+                                         Height="2.9"
+                                         Canvas.Left="7.6"
+                                         Canvas.Top="8.6"
+                                         Fill="#FF0A0A0C" />
+                                <Ellipse x:Name="LumenRightEye"
+                                         Width="2.2"
+                                         Height="2.9"
+                                         Canvas.Left="12.2"
+                                         Canvas.Top="8.6"
+                                         Fill="#FF0A0A0C" />
+                                <Path x:Name="LumenMouth"
+                                      Data="M 8.6,13.0 Q 11,14.6 13.4,13.0"
+                                      Stroke="#FF0A0A0C"
+                                      StrokeThickness="1.2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Fill="Transparent" />
+                            </Canvas>
+                        </Border>
+
+                        <Button x:Name="PinButton"
+                                Style="{StaticResource OpenNotchIconButtonStyle}"
+                                Click="OnPinButtonClick"
+                                ToolTip="Fijar panel (Win+Alt+P)"
+                                AutomationProperties.Name="Fijar panel">
+                            <TextBlock x:Name="PinButtonGlyph"
+                                       Style="{StaticResource OpenNotchIconGlyphStyle}"
+                                       FontSize="14"
+                                       Text="&#xE718;" />
+                        </Button>
+
+                        <Button x:Name="SettingsButton"
+                                Style="{StaticResource OpenNotchIconButtonStyle}"
+                                Margin="2,0,0,0"
+                                Click="OnSettingsButtonClick"
+                                ToolTip="Configuración de Open Notch"
+                                AutomationProperties.Name="Configuración de Open Notch">
+                            <TextBlock Style="{StaticResource OpenNotchIconGlyphStyle}"
+                                       FontSize="14"
+                                       Text="&#xE713;" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Carousel Body: Left Arrow + Active Page Content + Right Arrow -->
+                <Grid Grid.Row="1" Margin="0,2,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0"
+                            Style="{StaticResource OpenNotchIconButtonStyle}"
+                            Width="16"
+                            Height="26"
+                            VerticalAlignment="Center"
+                            Click="OnPrevPageClick"
+                            ToolTip="Página anterior">
+                        <TextBlock Text="&#xE76B;"
+                                   FontFamily="{StaticResource OpenNotchIconFontFamily}"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource TextTertiary}" />
+                    </Button>
+
+                    <Grid Grid.Column="1">
+                        <ContentControl x:Name="ExpandedContentHost"
+                                        ClipToBounds="True"
+                                        VerticalContentAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"
+                                        Focusable="False">
+                            <ContentControl.RenderTransform>
+                                <TranslateTransform x:Name="ExpandedContentSlideTransform" X="0" Y="0" />
+                            </ContentControl.RenderTransform>
+                        </ContentControl>
+
+                    <!-- Interactive Virtual Pet Overlay for Lumen (toggled when clicking Lumen in header) -->
+                    <Border x:Name="LumenPetOverlay"
+                            Visibility="Collapsed"
+                            Background="#FF08080B"
+                            BorderBrush="#24FFFFFF"
+                            BorderThickness="0.75"
+                            CornerRadius="12"
+                            Padding="9,5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="106" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left: Big Animated Lumen Avatar + Level + Structured XP Progress -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Canvas Width="56" Height="56" Cursor="Hand" MouseLeftButtonUp="OnLumenOverlayPetClick" ToolTip="¡Haz clic para acariciar a Lumen!">
+                                    <Canvas.RenderTransform>
+                                        <TranslateTransform x:Name="LumenBigBounceTransform" Y="0" />
+                                    </Canvas.RenderTransform>
+                                    <Ellipse Width="52" Height="52" Canvas.Left="2" Canvas.Top="2" Fill="#2660CDFF" />
+                                    <Ellipse x:Name="LumenBigOrb" Width="40" Height="40" Canvas.Left="8" Canvas.Top="8" Fill="{DynamicResource AccentInteractive}" />
+                                    <Ellipse Width="13" Height="5.5" Canvas.Left="16" Canvas.Top="12.5" Fill="#55FFFFFF" />
+                                    <Ellipse x:Name="LumenBigLeftCheek" Width="7.5" Height="4.2" Canvas.Left="12" Canvas.Top="30" Fill="#FFFF8FAB" Opacity="0" />
+                                    <Ellipse x:Name="LumenBigRightCheek" Width="7.5" Height="4.2" Canvas.Left="36.5" Canvas.Top="30" Fill="#FFFF8FAB" Opacity="0" />
+                                    <Ellipse x:Name="LumenBigLeftEye" Width="5.2" Height="7.2" Canvas.Left="18.5" Canvas.Top="21" Fill="#FF0A0A0C" />
+                                    <Ellipse x:Name="LumenBigRightEye" Width="5.2" Height="7.2" Canvas.Left="32.5" Canvas.Top="21" Fill="#FF0A0A0C" />
+                                    <Path x:Name="LumenBigMouth"
+                                          Data="M 21,34 Q 28,40 35,34"
+                                          Stroke="#FF0A0A0C"
+                                          StrokeThickness="2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          Fill="Transparent" />
+                                </Canvas>
+                                <Border Margin="0,4,0,0" Padding="6,1" CornerRadius="7" Background="#1C60CDFF" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="LumenLevelText" Text="Nv. 1 · Chispa" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentInteractive}" TextTrimming="CharacterEllipsis" />
+                                </Border>
+                                <ProgressBar x:Name="LumenXpBar" Width="88" Height="4" Margin="0,4,0,1" Minimum="0" Maximum="100" Value="0" Background="#22FFFFFF" Foreground="{DynamicResource AccentInteractive}" BorderThickness="0" />
+                                <TextBlock x:Name="LumenXpText" Text="0 / 100 XP" FontSize="9.5" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Center" />
+                            </StackPanel>
+
+                            <!-- Right: Speech Bubble, Energy/Happiness Bars, Care + Useful Quick Actions -->
+                            <Grid Grid.Column="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Header + Daily Habits Summary + Close -->
+                                <DockPanel Grid.Row="0" Margin="0,0,0,4">
+                                    <TextBlock DockPanel.Dock="Left" x:Name="LumenHeaderText" Text="Lumen · Feliz ✨" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                                    <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Style="{StaticResource OpenNotchIconButtonStyle}" Width="22" Height="22" Click="OnCloseLumenOverlayClick" ToolTip="Volver al panel">
+                                        <TextBlock Text="&#xE711;" FontFamily="{StaticResource OpenNotchIconFontFamily}" FontSize="10" />
+                                    </Button>
+                                    <TextBlock x:Name="LumenHabitsSummaryText" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="0,0,8,0" Text="🍅 0 · 💧 0" FontSize="10.5" Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center" />
+                                </DockPanel>
+
+                                <!-- Speech Bubble -->
+                                <Border Grid.Row="1" Background="#14FFFFFF" CornerRadius="8" Padding="8,4" Margin="0,0,0,5">
+                                    <TextBlock x:Name="LumenSpeechText"
+                                               Text="¡Hola! Soy Lumen. Completa Pomodoros o hábitos reales para subirme de nivel ✨"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               TextWrapping="Wrap" />
+                                </Border>
+
+                                <!-- Energy & Happiness Progress Bars -->
+                                <Grid Grid.Row="2" Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <DockPanel Margin="0,0,0,2">
+                                            <TextBlock Text="⚡ Energía" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock x:Name="LumenEnergyText" DockPanel.Dock="Right" HorizontalAlignment="Right" Text="85%" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource StateWarning}" />
+                                        </DockPanel>
+                                        <ProgressBar x:Name="LumenEnergyBar" Height="4.5" Minimum="0" Maximum="100" Value="85" Background="#22FFFFFF" Foreground="{DynamicResource StateWarning}" BorderThickness="0" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <DockPanel Margin="0,0,0,2">
+                                            <TextBlock Text="♥ Felicidad" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock x:Name="LumenHappinessText" DockPanel.Dock="Right" HorizontalAlignment="Right" Text="80%" FontSize="10.5" FontWeight="SemiBold" Foreground="#FFFF8FAB" />
+                                        </DockPanel>
+                                        <ProgressBar x:Name="LumenHappinessBar" Height="4.5" Minimum="0" Maximum="100" Value="80" Background="#22FFFFFF" Foreground="#FFFF8FAB" BorderThickness="0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Structured Care Row + Useful Quick Actions Row -->
+                                <StackPanel Grid.Row="3" VerticalAlignment="Center">
+                                    <WrapPanel Margin="0,0,0,4">
+                                        <Button Style="{StaticResource OpenNotchPillButtonStyle}" Content="✋ Mimos" Padding="7,2" MinHeight="22" FontSize="10.5" Margin="0,0,5,2" Click="OnLumenOverlayPetButtonClick" />
+                                        <Button Style="{StaticResource OpenNotchPillButtonStyle}" Content="🍎 Alimentar" Padding="7,2" MinHeight="22" FontSize="10.5" Margin="0,0,5,2" Click="OnLumenFeedClick" />
+                                        <Button Style="{StaticResource OpenNotchPillButtonStyle}" Content="✨ Jugar" Padding="7,2" MinHeight="22" FontSize="10.5" Margin="0,0,5,2" Background="#2460CDFF" Click="OnLumenPlayGameClick" />
+                                        <Button x:Name="LumenNapButton" Style="{StaticResource OpenNotchPillButtonStyle}" Content="😴 Siesta" Padding="7,2" MinHeight="22" FontSize="10.5" Margin="0,0,0,2" Click="OnLumenNapToggleClick" />
+                                    </WrapPanel>
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource OpenNotchPillButtonStyle}" Content="🍅 Pomodoro" Padding="7,2" MinHeight="22" FontSize="10.5" Margin="0,0,5,0" Background="#1CFFFFFF" Click="OnLumenPomodoroHabitClick" />
+                                        <Button Style="{StaticResource OpenNotchPillButtonStyle}" Content="💧 +1 Vaso" Padding="7,2" MinHeight="22" FontSize="10.5" Margin="0,0,5,0" Background="#1CFFFFFF" Click="OnLumenWaterHabitClick" />
+                                        <Button Style="{StaticResource OpenNotchPillButtonStyle}" Content="⚡ Awake" Padding="7,2" MinHeight="22" FontSize="10.5" Margin="0,0,5,0" Background="#1CFFFFFF" Click="OnLumenAwakeToggleClick" />
+                                        <Button Style="{StaticResource OpenNotchPillButtonStyle}" Content="🎙 Mic" Padding="7,2" MinHeight="22" FontSize="10.5" Margin="0,0,0,0" Background="#1CFFFFFF" Click="OnLumenMicToggleClick" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    </Grid>
+
+                    <Button Grid.Column="2"
+                            Style="{StaticResource OpenNotchIconButtonStyle}"
+                            Width="16"
+                            Height="26"
+                            VerticalAlignment="Center"
+                            Click="OnNextPageClick"
+                            ToolTip="Página siguiente">
+                        <TextBlock Text="&#xE76C;"
+                                   FontFamily="{StaticResource OpenNotchIconFontFamily}"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource TextTertiary}" />
+                    </Button>
+                </Grid>
+
+                <!-- Bottom Floating Icon Dock -->
+                <Border Grid.Row="2"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Background="#14FFFFFF"
+                        CornerRadius="12"
+                        Padding="6,2">
+                    <StackPanel x:Name="SegmentedTabBar"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center" />
+                </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

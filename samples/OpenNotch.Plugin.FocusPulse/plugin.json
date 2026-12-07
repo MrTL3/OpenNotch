@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "opennotch.sample.focus-pulse",
+  "name": "Focus Pulse (Plugin de Prueba)",
+  "version": "1.0.0",
+  "author": "Open Notch",
+  "sourceUrl": "https://github.com/OpenNotch/OpenNotch",
+  "license": "Apache-2.0",
+  "sdkVersion": "1.0.0",
+  "entryAssembly": "OpenNotch.Plugin.FocusPulse.dll",
+  "entryType": "OpenNotch.Plugin.FocusPulse.FocusPulsePlugin",
+  "uiMode": "DeclarativeCard",
+  "permissions": []
+}
